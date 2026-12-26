@@ -318,12 +318,17 @@
         })).join('');
         return;
       }
-      throw new Error('empty');
+      // CHANGE: demo/sample cards hata diye. Sirf asli data.
+      if (!data.success) throw new Error('Server error');
+      wall.innerHTML = wallMessage('Abhi koi post nahi hai. Pehli post aap daalein!');
     } catch (e) {
-      // Backend na mile ya wall khali ho → sample stories
-      const stored = JSON.parse(localStorage.getItem('ps_activities') || '[]');
-      wall.innerHTML = stored.concat(sampleActivities).slice(0, 6).map(createActivityCard).join('');
+      wall.innerHTML = wallMessage('Posts load nahi ho payi. Thodi der baad page refresh karein.');
     }
+  }
+
+  // CHANGE: khali ya error state
+  function wallMessage(text) {
+    return '<div style="grid-column:1/-1;text-align:center;padding:30px;color:#4f8c74">🐾 ' + text + '</div>';
   }
 
   async function deleteActivity(id, btn) {

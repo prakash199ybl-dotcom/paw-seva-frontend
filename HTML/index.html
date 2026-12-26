@@ -154,24 +154,25 @@
 
     <!-- ===== STATS STRIP ===== -->
     <div class="stats-strip">
+      <!-- CHANGE: numbers backend se aate hain (Js/home-data.js) -->
       <div class="stat-item">
-        <h3 class="counter" data-target="2300">0</h3>
+        <h3 data-stat="animals">—</h3>
         <p>Animals Helped</p>
       </div>
       <div class="stat-item">
-        <h3 class="counter" data-target="560">0</h3>
-        <p>Active Volunteers</p>
+        <h3 data-stat="volunteers">—</h3>
+        <p>Volunteers</p>
       </div>
       <div class="stat-item">
-        <h3 class="counter" data-target="840">0</h3>
-        <p>₹ Lakhs Raised</p>
+        <h3 data-stat="posts">—</h3>
+        <p>Community Posts</p>
       </div>
       <div class="stat-item">
-        <h3 class="counter" data-target="48">0</h3>
-        <p>Partner NGOs</p>
+        <h3 data-stat="ngos">—</h3>
+        <p>NGOs Joined</p>
       </div>
       <div class="stat-item">
-        <h3 class="counter" data-target="12">0</h3>
+        <h3 data-stat="cities">—</h3>
         <p>Cities Active</p>
       </div>
     </div>
@@ -734,6 +735,7 @@
     <script src="../Js/stories.js"></script>
     <script src="../Js/auth-otp.js"></script>
     <script src="../Js/social-login.js"></script>
+    <script src="../Js/home-data.js"></script> <!-- CHANGE -->
     <script>
       // FIX 2: Page load pe session check — Join Paw Seva hide/show
       window.addEventListener("load", () => {
