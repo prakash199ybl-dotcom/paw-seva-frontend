@@ -109,7 +109,7 @@ async function fetchStats(user, role) {
           { icon: '🦸', val: user.rescuesDone || 0, label: 'Rescues Done' },
           { icon: '📍', val: data.total || 0, label: 'Open Requests' },
           { icon: '⭐', val: (user.rescuesDone || 0) >= 20 ? 'Gold 🥇' : (user.rescuesDone || 0) >= 10 ? 'Silver 🥈' : 'Bronze 🥉', label: 'Rank' },
-          { icon: '⏱️', val: `${(user.rescuesDone || 0) * 2}h`, label: 'Hours Served' },
+          { icon: '🍲', val: user.feedingsDone || 0, label: 'Feedings Done' },
         ];
       }
     }
@@ -126,24 +126,30 @@ async function fetchStats(user, role) {
       }
     }
     if (role === 'NGO') {
-      const [rescues, feedStats] = await Promise.all([apiFetch('/rescues?limit=5'), apiFetch('/feeding/stats')]);
-      return [
-        { icon: '🏥', val: rescues.data?.total || 0, label: 'Total Rescues' },
-        { icon: '📋', val: rescues.data?.rescues?.filter(r => r.status === 'active').length || 0, label: 'Active Cases' },
-        { icon: '🤝', val: feedStats.data?.overall?.totalFeedings || 0, label: 'Feedings Logged' },
-        { icon: '💊', val: '94%', label: 'Recovery Rate' },
-      ];
+      // CHANGE: fixed "94%" hata diya, sab asli ginti
+      const [rescues, active, resolved, feedStats] = await Promise.all([
+        apiFetch('/rescues?limit=1'), apiFetch('/rescues?status=active&limit=1'),
+        apiFetch('/rescues?status=resolved&limit=1'), apiFetch('/feeding/stats'),
+      ]);
+      if (rescues.ok && active.ok && resolved.ok && feedStats.ok) {
+        return [
+          { icon: '🏥', val: rescues.data.total || 0, label: 'Total Rescues' },
+          { icon: '📋', val: active.data.total || 0, label: 'Active Cases' },
+          { icon: '🤝', val: feedStats.data?.overall?.totalFeedings || 0, label: 'Feedings Logged' },
+          { icon: '💊', val: resolved.data.total || 0, label: 'Resolved Cases' },
+        ];
+      }
     }
   } catch { /* fallthrough */ }
 
-  // CHANGE: demo stats agar API fail ho
-  const demoStats = {
-    Donor:     [{ icon:'💰', val:'₹500',   label:'Total Donated'  }, { icon:'📅', val:'₹500',  label:'This Month'   }, { icon:'🐾', val:'1',   label:'Donations'   }, { icon:'🏅', val:'Bronze 🥉', label:'Badge' }],
-    Volunteer: [{ icon:'🦸', val:'0',      label:'Rescues Done'   }, { icon:'📍', val:'—',     label:'Open Requests'}, { icon:'⭐', val:'Bronze 🥉', label:'Rank' }, { icon:'⏱️', val:'0h', label:'Hours Served'}],
-    Feeder:    [{ icon:'🍲', val:'0',      label:'Feedings Done'  }, { icon:'🐶', val:'0',     label:'Animals Fed'  }, { icon:'📌', val:'0',   label:'Locations'   }, { icon:'🔥', val:'0',  label:'Total Logs'  }],
-    NGO:       [{ icon:'🏥', val:'0',      label:'Total Rescues'  }, { icon:'📋', val:'0',     label:'Active Cases' }, { icon:'🤝', val:'0',   label:'Feedings'    }, { icon:'💊', val:'94%',label:'Recovery'    }],
+  // CHANGE: demo stats hata diye. Data na mile to "—"
+  const labels = {
+    Donor:     ['Total Donated', 'This Month', 'Donations Made', 'Donor Badge'],
+    Volunteer: ['Rescues Done', 'Open Requests', 'Rank', 'Feedings Done'],
+    Feeder:    ['Feedings Done', 'Animals Fed', 'Locations', 'Total Logs'],
+    NGO:       ['Total Rescues', 'Active Cases', 'Feedings Logged', 'Resolved Cases'],
   };
-  return demoStats[role] || demoStats['Donor'];
+  return (labels[role] || labels.Donor).map(label => ({ icon: '🐾', val: '—', label }));
 }
 
 // ── Fetch list items ──────────────────────────────────────────────────────────
@@ -158,11 +164,8 @@ async function fetchListItems(role) {
           btn: 'View', type: 'donation',
         }));
       }
-      return [
-        { id: null, text: 'Injured Dog Treatment',    sub: 'Urgent · ₹5,000 needed', btn: 'Donate', type: 'campaign' },
-        { id: null, text: 'Puppy Shelter Food Drive', sub: 'Ongoing · 42 supporters', btn: 'Donate', type: 'campaign' },
-        { id: null, text: 'Stray Cat Medical Care',   sub: 'New · ₹3,200 needed',    btn: 'Donate', type: 'campaign' },
-      ];
+      // CHANGE: nakli campaigns hata diye
+      if (ok) return [{ id: null, text: 'General Fund', sub: 'Abhi koi donation nahi. Online payment abhi juda nahi hai.', btn: 'Donate', type: 'campaign_general' }];
     }
     if (role === 'Volunteer' || role === 'NGO') {
       const { ok, data } = await apiFetch('/rescues?status=pending&limit=5');
@@ -192,6 +195,7 @@ async function fetchListItems(role) {
 
 // ── Action handler ────────────────────────────────────────────────────────────
 async function handleAction(btn, id, type, role) {
+  if (type === 'campaign_general') { type = 'campaign'; id = 'general'; } // CHANGE
   if (!id || type === 'error' || type === 'info') return;
   btn.disabled = true; btn.textContent = '...';
   try {
@@ -274,14 +278,39 @@ async function renderDashboard(role) {
     ? items.map(item => `
         <div class="list-item">
           <div>
-            <div class="item-text">${item.text}</div>
-            <div class="item-sub">${item.sub}</div>
+            <div class="item-text">${escapeHtml(item.text)}</div>
+            <div class="item-sub">${escapeHtml(item.sub)}</div>
           </div>
           <button class="btn-action" data-orig="${item.btn}"
             onclick="handleAction(this,'${item.id||''}','${item.type}','${role}')"
           >${item.btn}</button>
         </div>`).join('')
     : `<div style="padding:20px;text-align:center;color:#7d8590">No data yet.</div>`;
+}
+
+// CHANGE: user ka likha text safe dikhana
+function escapeHtml(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// CHANGE: Recent panel mein asli community posts
+async function renderRecent() {
+  const box = document.getElementById('recentList');
+  if (!box) return;
+  const note = t => `<div style="padding:20px;text-align:center;color:#7d8590">${t}</div>`;
+  try {
+    const { ok, data } = await apiFetch('/activities?limit=5&page=1');
+    if (!ok) throw new Error('API');
+    box.innerHTML = data.activities.length
+      ? data.activities.map(a => `
+        <div class="list-item"><div>
+          <div class="item-text">${escapeHtml(a.caption)}</div>
+          <div class="item-sub">${escapeHtml(a.name)} · ${new Date(a.createdAt).toLocaleDateString('en-IN')}</div>
+        </div></div>`).join('')
+      : note('Abhi koi post nahi hai.');
+  } catch {
+    box.innerHTML = note('Posts load nahi ho payi.');
+  }
 }
 
 // ── Role switcher ─────────────────────────────────────────────────────────────
@@ -321,6 +350,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Role selector update
   const sel = document.getElementById('roleSelect');
   if (sel) sel.value = resolvedRole;
+
+  renderRecent(); // CHANGE
 
   // Dashboard render
   await renderDashboard(resolvedRole);

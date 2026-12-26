@@ -13,7 +13,7 @@
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>"
     />
     <link rel="stylesheet" href="../CSS/style.css" />
-    <link rel="stylesheet" href="../CSS/stories.css?v=5" /> <!-- CHANGE: purana cache hatane ke liye -->
+    <link rel="stylesheet" href="../CSS/stories.css?v=6" /> <!-- CHANGE: purana cache hatane ke liye -->
     <style>
       #toast {
         position: fixed;
@@ -295,28 +295,8 @@
     </section>
 
     <!-- ===== IMPACT STRIP ===== -->
-    <div class="impact-strip">
-      <div class="impact-strip-item">
-        <i class="fas fa-map-marker-alt"></i>
-        <div><strong>Indore</strong><span>480 animals helped</span></div>
-      </div>
-      <div class="impact-strip-item">
-        <i class="fas fa-map-marker-alt"></i>
-        <div><strong>Bhopal</strong><span>310 animals helped</span></div>
-      </div>
-      <div class="impact-strip-item">
-        <i class="fas fa-map-marker-alt"></i>
-        <div><strong>Mumbai</strong><span>620 animals helped</span></div>
-      </div>
-      <div class="impact-strip-item">
-        <i class="fas fa-map-marker-alt"></i>
-        <div><strong>Delhi</strong><span>540 animals helped</span></div>
-      </div>
-      <div class="impact-strip-item">
-        <i class="fas fa-map-marker-alt"></i>
-        <div><strong>Pune</strong><span>350 animals helped</span></div>
-      </div>
-    </div>
+    <!-- CHANGE: cities community posts se aati hain -->
+    <div class="impact-strip" id="cityStrip" style="display:none"></div>
 
     <!-- ===== QUOTE ===== -->
     <section class="quote-section">
@@ -343,45 +323,46 @@
           Stories of rescue, hope, and love from the streets.
         </p>
       </div>
+      <!-- CHANGE: photos community se, har 5 sec mein badalti hain -->
       <div class="gallery-grid">
-        <div class="gallery-item">
+        <div class="gallery-item" style="background:linear-gradient(135deg,#d5ead9,#eef6f0)">
           <img
-            src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=600&q=80"
+            data-slide style="visibility:hidden"
             alt="Street dog"
-            loading="lazy"
+            
           />
           <div class="gallery-overlay">
             <h3>Feed a Dog Today</h3>
             <p>Support Street Animals</p>
           </div>
         </div>
-        <div class="gallery-item">
+        <div class="gallery-item" style="background:linear-gradient(135deg,#d5ead9,#eef6f0)">
           <img
-            src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=600&q=80"
+            data-slide style="visibility:hidden"
             alt="Rescue"
-            loading="lazy"
+            
           />
           <div class="gallery-overlay">
             <h3>Rescue Support</h3>
             <p>Help Injured Animals</p>
           </div>
         </div>
-        <div class="gallery-item">
+        <div class="gallery-item" style="background:linear-gradient(135deg,#d5ead9,#eef6f0)">
           <img
-            src="https://images.unsplash.com/photo-1601758125946-6ec2ef64daf8?w=600&q=80"
+            data-slide style="visibility:hidden"
             alt="Adopt"
-            loading="lazy"
+            
           />
           <div class="gallery-overlay">
             <h3>Adopt Love</h3>
             <p>Give Them a Home</p>
           </div>
         </div>
-        <div class="gallery-item">
+        <div class="gallery-item" style="background:linear-gradient(135deg,#d5ead9,#eef6f0)">
           <img
-            src="https://images.unsplash.com/photo-1615751072497-5f5169febe17?w=600&q=80"
+            data-slide style="visibility:hidden"
             alt="Care"
-            loading="lazy"
+            
           />
           <div class="gallery-overlay">
             <h3>Care & Shelter</h3>
@@ -732,10 +713,10 @@
 
     <div id="toast"></div>
     <script src="../Js/main.js"></script>
-    <script src="../Js/stories.js?v=4"></script>
+    <script src="../Js/stories.js?v=6"></script>
     <script src="../Js/auth-otp.js"></script>
     <script src="../Js/social-login.js"></script>
-    <script src="../Js/home-data.js"></script> <!-- CHANGE -->
+    <script src="../Js/home-data.js?v=6"></script> <!-- CHANGE -->
     <script>
       // FIX 2: Page load pe session check — Join Paw Seva hide/show
       window.addEventListener("load", () => {
