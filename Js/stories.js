@@ -555,4 +555,44 @@
         if (e.clientX - r.left < r.width / 2) prev(); else { locked = false; next(); }
       }
     };
-    e
+    el.player.addEventListener('pointerup', release);
+    el.player.addEventListener('pointercancel', release);
+    el.player.addEventListener('pointerleave', release);
+
+    // Banner screen se bahar ho to pause
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => { inView = entries[0].isIntersecting; }, { threshold: 0.25 }).observe(el.banner);
+    }
+
+    fetchQueue().then(() => { if (queue.length) { show(0); raf = requestAnimationFrame(loop); } });
+  }
+
+  // ============================================================
+  //  INIT + main.js ke functions override
+  // ============================================================
+  window.openUploadModal   = openUploadModal;
+  window.closeUploadModal  = closeUploadModal;
+  window.handlePhotoSelect = handlePhotoSelect;
+  window.submitActivity    = submitActivity;
+  window.createActivityCard = createActivityCard;
+  window.renderActivityWall = renderActivityWall;
+  window.deleteActivity    = deleteActivity;
+  window.clearSelectedMedia = clearSelectedMedia;   // modal ke "Remove" button ke liye
+  window.PawStories = { reload: reload };
+
+  // Drop zone: main.js ke purane listener se PEHLE chalna chahiye (isliye turant register)
+  const dz = $('uploadDropZone');
+  if (dz) {
+    dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.style.borderColor = '#2f6b57'; });
+    dz.addEventListener('dragleave', () => { dz.style.borderColor = '#c8dfd3'; });
+    dz.addEventListener('drop', (e) => {
+      e.preventDefault(); e.stopImmediatePropagation();
+      dz.style.borderColor = '#c8dfd3';
+      const f = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) setSelectedFile(f);
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initBanner);
+  else initBanner();
+})();
