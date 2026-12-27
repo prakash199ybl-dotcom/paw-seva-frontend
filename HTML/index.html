@@ -8,10 +8,7 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>"
-    />
+    
     <link rel="stylesheet" href="../CSS/style.css" />
     <link rel="stylesheet" href="../CSS/stories.css?v=9" /> <!-- CHANGE: purana cache hatane ke liye -->
     <style>
@@ -40,28 +37,15 @@
         transition: opacity 0.3s ease;
       }
     </style>
+      <!-- CHANGE: naya logo -->
+    <link rel="icon" href="/assets/favicon.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#1e4d3f" />
   </head>
   <body>
     <!-- ===== COMMUNITY UPLOAD STRIP ===== -->
-    <div class="community-strip" id="communityStrip">
-      <div class="community-strip-inner">
-        <span class="community-strip-icon">📸</span>
-        <span class="community-strip-text"
-          >Share your animal feeding or rescue story with the community!</span
-        >
-        <button class="community-strip-btn" onclick="openUploadModal()">
-          Upload Photo
-        </button>
-      </div>
-      <button
-        class="community-strip-close"
-        onclick="
-          document.getElementById('communityStrip').style.display = 'none'
-        "
-      >
-        ×
-      </button>
-    </div>
+    <!-- CHANGE: upload strip hata di -->
 
     <!-- ===== NAVBAR ===== -->
     <nav class="navbar">
@@ -411,6 +395,13 @@
         <span>Compassion for every paw. © 2026 Paw Seva</span>
         <span>Made with ❤️ for street animals · Inspired by Ratan Tata</span>
       </div>
+      <!-- CHANGE: app QR aur policy links -->
+      <div style="text-align:center;padding:18px 12px">
+        <img src="/assets/qr-install.png" alt="Scan to install Paw Seva" width="150" height="150" style="background:#fff;border-radius:10px;padding:6px" loading="lazy" />
+        <p style="margin:8px 0">QR scan karke Paw Seva app install karein</p>
+        <button type="button" id="installBtn" style="background:var(--accent,#f4a24d);border:0;border-radius:24px;padding:10px 20px;font-weight:700;cursor:pointer">📲 Install App</button>
+        <p style="margin-top:12px"><a href="/HTML/privacy.html" style="color:inherit">Privacy Policy</a> · <a href="/HTML/terms.html" style="color:inherit">Terms</a></p>
+      </div>
     </footer>
 
     <!-- ===== AUTH MODAL ===== -->
@@ -712,12 +703,14 @@
 </div>
 
     <div id="toast"></div>
-    <script src="../Js/main.js"></script>
-    <script src="../Js/stories.js?v=9"></script>
-    <script src="../Js/auth-otp.js"></script>
+    <script src="../Js/main.js?v=11"></script>
+    <script src="../Js/stories.js?v=11"></script>
+    <script src="../Js/auth-otp.js?v=11"></script>
     <script src="../Js/social-login.js"></script>
-    <script src="../Js/site.js?v=9"></script> <!-- CHANGE -->
-    <script src="../Js/home-data.js?v=9"></script> <!-- CHANGE -->
+    <script src="../Js/report.js?v=11"></script>
+    <script src="../Js/common.js?v=11"></script>
+    <script src="../Js/site.js?v=11"></script> <!-- CHANGE -->
+    <script src="../Js/home-data.js?v=11"></script> <!-- CHANGE -->
     <script>
       // FIX 2: Page load pe session check — Join Paw Seva hide/show
       window.addEventListener("load", () => {

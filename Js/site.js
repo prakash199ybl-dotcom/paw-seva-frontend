@@ -91,5 +91,5 @@
     notifications().catch(() => {});
     if (window.refreshLive) window.refreshLive();
   }
-  document.addEventListener('DOMContentLoaded', () => { openShared(); tick(); setInterval(tick, 10000); });
+  document.addEventListener('DOMContentLoaded', () => { openShared(); tick(); setInterval(tick, 30000); });
 })();

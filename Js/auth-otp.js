@@ -29,6 +29,56 @@
     hint.appendChild(span);
   }
 
+  // CHANGE: signup OTP server banata aur check karta hai
+  async function handleSignupOTP() {
+    const phone = $('su_phone').value.trim();
+    const name = $('su_name').value.trim();
+    const role = document.querySelector('input[name="su_role"]:checked');
+    if (!otpState.su.sent) {
+      if (!/^\d{10}$/.test(phone)) return showError('su_error', 'Please enter a valid 10-digit mobile number.');
+      if (!name) return showError('su_error', 'Please enter your full name.');
+      if (!role) return showError('su_error', 'Please select your role.');
+      clearErrors();
+      setBtnLoading('su_btn', true, 'Get OTP 📲');
+      try {
+        const { ok, data } = await apiFetch('/auth/signup-otp', { method: 'POST', body: JSON.stringify({ phone }) });
+        if (!ok) { showError('su_error', data.message || 'OTP nahi bheja ja saka.'); return setBtnLoading('su_btn', false, 'Get OTP 📲'); }
+        otpState.su = { sent: true, otp: '', phone };
+        $('su_phone_display').textContent = phone;
+        $('su_otp_group').style.display = 'block';
+        setupOTPBoxes('su');
+        setBtnLoading('su_btn', false, 'Verify OTP ✓');
+        showToast(data.dev_otp ? 'Demo OTP: ' + data.dev_otp : 'OTP aapke mobile par bheja gaya 📱');
+        const hint = document.querySelector('#su_otp_group .otp-hint');
+        if (hint && data.dev_otp) hint.textContent = 'Demo OTP: ' + data.dev_otp;
+      } catch (e) {
+        showError('su_error', NET_MSG);
+        setBtnLoading('su_btn', false, 'Get OTP 📲');
+      }
+      return;
+    }
+    const otp = getOTPValue('su');
+    if (otp.length !== 6) return showError('su_error', 'Please enter the complete 6-digit OTP.');
+    setBtnLoading('su_btn', true, 'Verify OTP ✓');
+    try {
+      const email = $('su_email').value.trim() || `user${otpState.su.phone}@pawseva.app`;
+      const city = $('su_city') ? $('su_city').value.trim() : '';
+      const { ok, data } = await apiFetch('/auth/signup', { method: 'POST',
+        body: JSON.stringify({ name, email, role: role.value, phone: otpState.su.phone, city, otp }) });
+      if (!ok) return showError('su_error', data.message || 'Signup failed. Try again.');
+      setToken(data.token);
+      setCurrentUser(data.user);
+      closeModal();
+      updateNavForUser(data.user);
+      showToast(`Welcome to Paw Seva, ${data.user.name.split(' ')[0]}! 🐾`);
+    } catch (e) {
+      showError('su_error', NET_MSG);
+    } finally {
+      setBtnLoading('su_btn', false, 'Verify OTP ✓');
+    }
+  }
+  window.handleSignupOTP = handleSignupOTP;
+
   async function handleLoginOTP() {
     // ── Step 1: OTP mangwao ─────────────────────────────────
     if (!otpState.li.sent) {

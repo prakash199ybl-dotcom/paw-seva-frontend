@@ -118,7 +118,7 @@ function rows(bodyId, list, cells) {
 // ── Loaders ────────────────────────────────────────────
 function rescueCells(x, withReporter) {
   const open = !['resolved', 'dismissed'].includes(x.status);
-  const cells = [esc(x._id.slice(-6)), `${esc(x.description)}<br><small>${esc(x.animalType)} · ${esc(x.severity)}</small>`, esc(x.location)];
+  const cells = [esc(x._id.slice(-6)), `${esc(x.description)}<br><small>${esc(x.animalType)} · ${esc(x.severity)}</small>${/^https:/.test(x.image || '') ? ` <a href="${esc(x.image)}" target="_blank" rel="noopener">📷 Photo</a>` : ''}`, esc(x.location)];
   if (withReporter) cells.push(esc(x.reportedBy?.name || '—'));
   const dispatch = open && helpers.length
     ? `<select class="filter-select" data-assign="${esc(x._id)}"><option value="">🚑 Dispatch…</option>${helpers.map(h => `<option value="${esc(h._id)}">${esc(h.name)} (${esc(h.role)})</option>`).join('')}</select> ` : '';

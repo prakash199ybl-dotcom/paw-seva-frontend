@@ -8,14 +8,14 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>"
-    />
+    
     <link rel="stylesheet" href="../CSS/admin.css" />
   <style>
     body.light { --dark:#f4f6f8; --dark2:#ffffff; --dark3:#eef1f4; --text:#1f2328; --text-muted:#59636e; --border:rgba(0,0,0,.1); }
   </style>
+      <!-- CHANGE: naya logo -->
+    <link rel="icon" href="/assets/favicon.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   </head>
   <body>
     <!-- ===== LOGIN SCREEN ===== -->
@@ -830,7 +830,7 @@
                       
                     </div>
                   </div>
-                  <div class="s-field"><label>Website banner text</label><input type="text" id="s_bannerText" maxlength="200" /></div>
+                  <div class="s-field"><label>Website banner text (upload strip hata di gayi hai, abhi use nahi hota)</label><input type="text" id="s_bannerText" maxlength="200" /></div>
                   <div class="s-field"><label>Admin theme</label><select id="s_adminTheme"><option value="dark">Dark</option><option value="light">Light</option></select></div>
                   <div class="s-field">
                     <label>Items Per Page</label>
@@ -949,6 +949,7 @@
       "
     ></div>
 
-    <script src="../Js/admin.js?v=10"></script>
-  </body>
+    <script src="../Js/admin.js?v=11"></script>
+    <script src="../Js/common.js?v=11"></script>
+</body>
 </html>

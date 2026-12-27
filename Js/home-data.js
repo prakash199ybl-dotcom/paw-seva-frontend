@@ -15,7 +15,7 @@
     });
   }).catch(() => { /* "—" hi rahega */ });
   loadStats();
-  setInterval(() => { if (!document.hidden) loadStats(); }, 10000);
+  setInterval(() => { if (!document.hidden) loadStats(); }, 30000);
 
   // 2) City strip aur compassion photos ke liye community posts
   const strip = document.getElementById('cityStrip');

@@ -369,7 +369,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (document.hidden) return;
     renderRecent();
     renderDashboard((sel && sel.value) || resolvedRole, true);
-  }, 10000);
+  }, 30000);
 
   // Admin button
   const adminBtn = document.getElementById('adminBtn');
