@@ -234,10 +234,12 @@
           : 'Story submit ho gayi — admin approval ke baad banner mein dikhegi ✅';
       }
       if (wantWall) {
-        await postJson('/activities', {
+        const w = await postJson('/activities', {
           name, type, caption, location,
           image: media ? media.secure_url : null, mediaType,
         });
+        // CHANGE: approval pending ho to saaf batao
+        if (w.activity && w.activity.isApproved === false) msg = 'Submit ho gayi — admin approval ke baad dikhegi ✅';
       }
 
       closeUploadModal();
@@ -265,8 +267,8 @@
     const isAdmin   = !!user && user.role === 'admin';
     const isOwner   = !!user && !!a.userId && myId(user) === String(a.userId);
     const isRealId  = /^[a-f0-9]{24}$/i.test(id);          // sample cards delete nahi hote
-    const canDelete = isRealId && (isAdmin || isOwner);
-    const liked = JSON.parse(localStorage.getItem('ps_liked') || '[]').indexOf(id) > -1;
+    const canDelete = isRealId && isAdmin; // CHANGE: delete sirf admin
+    const liked = !!user && hasRealSession() && (a.likedBy || []).indexOf(myId(user)) > -1;
     const likes = Math.max(0, Number(a.likes) || 0);
 
     const m = a.image;
@@ -295,7 +297,7 @@
         '</div>' +
         '<div class="activity-card-likes">' +
           '<button class="like-btn ' + (liked ? 'liked' : '') + '" onclick="toggleLike(\'' + esc(id) + '\', this)">❤️ ' + likes + ' Likes</button>' +
-          '<button class="like-btn" data-name="' + esc(a.name) + '" data-caption="' + esc(a.caption) + '" onclick="shareActivity(this.dataset.name, this.dataset.caption)">🔗 Share</button>' +
+          '<button class="like-btn" data-id="' + esc(id) + '" data-caption="' + esc(a.caption) + '" onclick="shareItem(\'post\', this.dataset.id, this.dataset.caption)">🔗 Share</button>' +
           (canDelete
             ? '<button class="like-btn" style="color:#e05454;border-color:rgba(224,84,84,.3)" onclick="deleteActivity(\'' + esc(id) + '\', this)">🗑️ Delete</button>'
             : '') +
@@ -458,7 +460,8 @@
     el.mute.style.display = item.mediaType === 'video' ? 'flex' : 'none';
     updateMuteBtn();
     const u = getCurrentUser();
-    el.del.style.display = (u && (u.role === 'admin' || myId(u) === String(item.userId))) ? 'flex' : 'none';
+    el.del.style.display = (u && u.role === 'admin') ? 'flex' : 'none'; // CHANGE: sirf admin
+    drawStoryActions(item);
 
     // Agli photo pehle se load kar lo (video nahi — data bachane ke liye)
     const n = queue[(idx + 1) % queue.length];
@@ -505,6 +508,93 @@
     }
   }
 
+  // ── CHANGE: like aur share (sirf login ke baad) ──
+  function needLogin() {
+    if (hasRealSession() && getCurrentUser()) return false;
+    showToast('Like aur share ke liye login karein 🐾');
+    showLogin();
+    return true;
+  }
+
+  async function likeRequest(kind, id) {
+    return postJson('/' + kind + '/' + id + '/like', {});
+  }
+
+  async function toggleLike(id, btn) {
+    if (needLogin() || btn.disabled) return;
+    btn.disabled = true;
+    try {
+      const d = await likeRequest('activities', id);
+      btn.textContent = '❤️ ' + d.likes + ' Likes';
+      btn.classList.toggle('liked', d.liked);
+    } catch (e) { showToast(e.message); }
+    btn.disabled = false;
+  }
+
+  async function shareItem(kind, id, caption) {
+    if (needLogin()) return;
+    const url = location.origin + '/?' + kind + '=' + id;
+    try {
+      if (navigator.share) await navigator.share({ title: 'Paw Seva', text: caption || '', url: url });
+      else if (navigator.clipboard) { await navigator.clipboard.writeText(url); showToast('Link copy ho gaya 🔗'); }
+      else window.prompt('Ye link copy karein:', url);
+    } catch (e) { if (e.name === 'AbortError') return; window.prompt('Ye link copy karein:', url); }
+    postJson('/' + (kind === 'post' ? 'activities' : 'stories') + '/' + id + '/share', {}).catch(function () {});
+  }
+
+  // Banner par sirf ❤️ aur share icon
+  function drawStoryActions(item) {
+    let box = $('storyActions');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'storyActions';
+      box.className = 'story-actions';
+      box.innerHTML = '<button type="button" class="sa-like" aria-label="Like"></button><button type="button" class="sa-share" aria-label="Share">🔗</button>';
+      el.player.appendChild(box);
+    }
+    const like = box.querySelector('.sa-like'), u = getCurrentUser();
+    const paint = function () {
+      const mine = !!u && hasRealSession() && (item.likedBy || []).indexOf(myId(u)) > -1;
+      like.textContent = (mine ? '❤️' : '🤍') + ' ' + (item.likes || 0);
+    };
+    paint();
+    like.onclick = async function () {
+      if (needLogin()) return;
+      like.disabled = true;
+      try {
+        const d = await likeRequest('stories', item._id);
+        item.likes = d.likes;
+        item.likedBy = (item.likedBy || []).filter(function (x) { return x !== myId(u); });
+        if (d.liked) item.likedBy.push(myId(u));
+        paint();
+      } catch (e) { showToast(e.message); }
+      like.disabled = false;
+    };
+    box.querySelector('.sa-share').onclick = function () { shareItem('story', item._id, item.caption); };
+  }
+
+  // ── CHANGE: live refresh (site.js har 10 sec mein bulata hai) ──
+  let wallSign = null, storySign = null;
+  async function refreshLive() {
+    try {
+      const user = myId(getCurrentUser());
+      const w = await (await fetch(API + '/activities?page=' + wallPage + '&limit=' + PER_PAGE, { cache: 'no-store' })).json();
+      const sign = user + w.totalPages + (w.activities || []).map(function (a) { return a._id + ':' + a.likes; }).join();
+      const playing = Array.prototype.some.call(document.querySelectorAll('#activityWall video'), function (v) { return !v.paused; });
+      if (w.success && !playing) {
+        if (wallSign !== null && sign !== wallSign) await renderActivityWall();
+        wallSign = sign;
+      }
+      const s = await (await fetch(API + '/stories', { cache: 'no-store' })).json();
+      const list = s.stories || [];
+      const ids = list.map(function (x) { return x._id; }).join();
+      if (s.success) {
+        if (storySign !== null && ids !== storySign) await reload();
+        storySign = ids;
+      }
+    } catch (e) { /* agli baar */ }
+  }
+
   async function deleteCurrent() {
     const item = queue[idx];
     if (!item || !confirm('Is story ko delete karein?')) return;
@@ -523,6 +613,7 @@
     if (!el.banner) return;
     await fetchQueue();
     if (queue.length) { show(0); if (!raf) raf = requestAnimationFrame(loop); }
+    else { el.banner.style.display = 'none'; el.wrap.innerHTML = ''; } // CHANGE
   }
 
   function initBanner() {
@@ -577,6 +668,9 @@
   window.createActivityCard = createActivityCard;
   window.renderActivityWall = renderActivityWall;
   window.deleteActivity    = deleteActivity;
+  window.toggleLike        = toggleLike;   // CHANGE
+  window.shareItem         = shareItem;    // CHANGE
+  window.refreshLive       = refreshLive;  // CHANGE
   window.clearSelectedMedia = clearSelectedMedia;   // modal ke "Remove" button ke liye
   window.PawStories = { reload: reload };
 

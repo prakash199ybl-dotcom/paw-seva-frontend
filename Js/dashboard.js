@@ -156,7 +156,13 @@ async function fetchStats(user, role) {
 async function fetchListItems(role) {
   try {
     if (role === 'Donor') {
+      // CHANGE: admin ke active campaigns bhi dikhao
+      const c = await apiFetch('/campaigns');
+      const open = (c.ok ? c.data.campaigns : []).filter(x => x.status === 'active').map(x => ({
+        id: x._id, text: x.name, sub: `Goal ₹${x.goal.toLocaleString('en-IN')} · Pledged ₹${x.raised.toLocaleString('en-IN')}`, btn: 'Donate', type: 'campaign',
+      }));
       const { ok, data } = await apiFetch('/donations?limit=5');
+      if (ok && open.length) return open.concat(data.donations.map(d => ({ id: d._id, text: d.campaign, sub: `₹${d.amount.toLocaleString('en-IN')} · ${new Date(d.createdAt).toLocaleDateString('en-IN')}`, btn: 'View', type: 'donation' })));
       if (ok && data.donations?.length > 0) {
         return data.donations.map(d => ({
           id: d._id, text: d.campaign || 'General Fund',
@@ -237,7 +243,7 @@ function openFeedingModal() {
 
 // ── Main render ───────────────────────────────────────────────────────────────
 // CHANGE: user naam hamesha sahi dikhega
-async function renderDashboard(role) {
+async function renderDashboard(role, silent) {
   const user = getCurrentUser();
   if (!user) return;
 
@@ -256,6 +262,7 @@ async function renderDashboard(role) {
   document.getElementById('listTitle').textContent = content.listTitle;
 
   // Loading state
+  if (!silent) { // CHANGE: live refresh par "Loading" na chamke
   document.getElementById('statsGrid').innerHTML = Array(4).fill(`
     <div class="stat-card" style="opacity:0.5">
       <div class="stat-icon">⏳</div>
@@ -264,6 +271,7 @@ async function renderDashboard(role) {
   document.getElementById('roleList').innerHTML = `<div style="padding:20px;text-align:center;color:#7d8590">Loading data...</div>`;
 
   // Fetch in parallel
+  }
   const [stats, items] = await Promise.all([fetchStats(user, role), fetchListItems(role)]);
 
   // Render stats
@@ -355,6 +363,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Dashboard render
   await renderDashboard(resolvedRole);
+
+  // CHANGE: har 10 sec mein naya data
+  setInterval(() => {
+    if (document.hidden) return;
+    renderRecent();
+    renderDashboard((sel && sel.value) || resolvedRole, true);
+  }, 10000);
 
   // Admin button
   const adminBtn = document.getElementById('adminBtn');

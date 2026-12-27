@@ -13,6 +13,9 @@
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>"
     />
     <link rel="stylesheet" href="../CSS/admin.css" />
+  <style>
+    body.light { --dark:#f4f6f8; --dark2:#ffffff; --dark3:#eef1f4; --text:#1f2328; --text-muted:#59636e; --border:rgba(0,0,0,.1); }
+  </style>
   </head>
   <body>
     <!-- ===== LOGIN SCREEN ===== -->
@@ -97,7 +100,8 @@
           <a href="#" onclick="showSection('community', this)"
             ><span class="icon">📸</span> Community Posts</a
           >
-          <a href="#" onclick="showSection('settings', this)"
+          <a href="#" onclick="showSection('activity', this)"><span class="icon">🧾</span> Activity Log</a>
+        <a href="#" onclick="showSection('settings', this)"
             ><span class="icon">⚙️</span> Settings</a
           >
           <a href="dashboard.html" style="color: rgba(255, 255, 255, 0.45)"
@@ -136,7 +140,7 @@
             <button
               class="icon-btn"
               title="Notifications"
-              onclick="showToast('3 new rescue alerts! 🚨')"
+              onclick="toggleNotifications()"
             >
               🔔<span class="notif-dot"></span>
             </button>
@@ -176,7 +180,8 @@
         </header>
 
         <!-- CONTENT -->
-        <div class="content">
+        <div id="notifPanel" style="display:none;position:fixed;right:20px;top:64px;width:320px;max-height:60vh;overflow:auto;background:var(--dark2);border:1px solid var(--border);border-radius:12px;padding:12px 16px;z-index:50;font-size:13px;color:var(--text)"><b>🔔 Notifications</b><div id="notifList"></div></div>
+      <div class="content">
           <!-- ===== SECTION: DASHBOARD ===== -->
           <div id="section-dashboard">
             <div class="stats-grid">
@@ -205,7 +210,7 @@
                 <div class="stat-icon green">💰</div>
                 <div>
                   <div class="stat-val" id="stat_donations">...</div>
-                  <div class="stat-label">Total Donations</div>
+                  <div class="stat-label">Total Pledged</div>
                 </div>
               </div>
             </div>
@@ -475,6 +480,7 @@
                     <th>Animals Fed</th>
                     <th>Food Given</th>
                     <th>Date</th>
+                <th>Action</th>
                   </tr>
                 </thead>
                 <tbody id="feedingBody"></tbody>
@@ -484,37 +490,19 @@
 
           <!-- ===== SECTION: NGO PARTNERS ===== -->
           <div id="section-ngo" style="display: none">
-            <div class="panel">
-              <div class="panel-header">
-                <span class="panel-title">🏥 NGO Partners</span>
-              </div>
-              <div style="padding: 30px; text-align: center; color: #7d8590">
-                <div style="font-size: 42px; margin-bottom: 12px">🏥</div>
-                <p style="font-size: 15px; margin-bottom: 8px">
-                  NGO Partner Management
-                </p>
-                <p style="font-size: 13px">
-                  48 NGOs currently partnered across 12 cities.
-                </p>
-                <button
-                  onclick="quickAction('ngo')"
-                  style="
-                    margin-top: 16px;
-                    padding: 9px 20px;
-                    background: rgba(47, 170, 112, 0.15);
-                    border: 1px solid rgba(47, 170, 112, 0.3);
-                    color: #2faa70;
-                    border-radius: 8px;
-                    cursor: pointer;
-                    font-family: &quot;DM Sans&quot;, sans-serif;
-                    font-weight: 600;
-                  "
-                >
-                  + Add NGO Partner
-                </button>
-              </div>
-            </div>
+          <div class="panel">
+            <div class="panel-header"><span class="panel-title">🏥 NGO Partners</span><button type="button" class="btn-sm approve" onclick="quickAction('ngo')">+ Add NGO Partner</button></div>
+            <table><thead><tr><th>Name</th><th>Role</th><th>Phone</th><th>City</th><th>Email</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead><tbody id="ngoBody"></tbody></table>
           </div>
+        </div>
+
+        <div id="section-activity" style="display: none">
+          <div class="panel">
+            <div class="panel-header"><span class="panel-title">🧾 Activity Log</span><span class="badge live">Live</span></div>
+            <table><thead><tr><th>Time</th><th>User</th><th>Activity</th></tr></thead><tbody id="activityBody"></tbody></table>
+          </div>
+        </div>
+
 
           <!-- ===== SECTION: CAMPAIGNS ===== -->
           <div id="section-campaigns" style="display: none">
@@ -578,23 +566,22 @@
                 <div class="settings-body">
                   <div class="s-field">
                     <label>Organization Name</label>
-                    <input type="text" id="s_orgName" value="Paw Seva" />
+                    <input type="text" id="s_orgName" />
                   </div>
                   <div class="s-field">
                     <label>Contact Email</label>
                     <input
                       type="email"
                       id="s_email"
-                      value="pawseva@email.com"
                     />
                   </div>
                   <div class="s-field">
                     <label>Contact Phone</label>
-                    <input type="text" id="s_phone" value="+91 98765 43210" />
+                    <input type="text" id="s_phone" />
                   </div>
                   <div class="s-field">
                     <label>Headquarters City</label>
-                    <input type="text" id="s_city" value="Bhopal, MP" />
+                    <input type="text" id="s_city" />
                   </div>
                   <button
                     class="s-btn s-btn-green"
@@ -619,7 +606,7 @@
                 <div class="settings-body">
                   <div class="s-field">
                     <label>Admin Name</label>
-                    <input type="text" id="s_adminName" value="Prakash" />
+                    <input type="text" id="s_adminName" />
                   </div>
                   <div class="s-field">
                     <label>Current Password</label>
@@ -664,47 +651,49 @@
                   </div>
                 </div>
                 <div class="settings-body">
+                  <div class="s-toggle-row"><div><div class="s-toggle-label">Email Alerts for Rescues</div><div class="s-toggle-sub">Get email on new rescue request (service jodni baaki)</div></div>
+                    <label class="toggle-switch"><input type="checkbox" id="n_email" /><span class="toggle-slider"></span></label></div>
+                  <div class="s-toggle-row"><div><div class="s-toggle-label">SMS Notifications</div><div class="s-toggle-sub">Service jodni baaki</div></div>
+                    <label class="toggle-switch"><input type="checkbox" id="n_sms" /><span class="toggle-slider"></span></label></div>
+                  <div class="s-toggle-row"><div><div class="s-toggle-label">WhatsApp Alerts</div><div class="s-toggle-sub">WhatsApp messages for updates (service jodni baaki)</div></div>
+                    <label class="toggle-switch"><input type="checkbox" id="n_whatsapp" /><span class="toggle-slider"></span></label></div>
                   <div class="s-toggle-row">
                     <div>
-                      <div class="s-toggle-label">Email Alerts for Rescues</div>
-                      <div class="s-toggle-sub">
-                        Get email on new rescue request
-                      </div>
+                      <div class="s-toggle-label">Rescue Alerts</div>
+                      <div class="s-toggle-sub">Naye rescue aur status (app ke andar)</div>
                     </div>
                     <label class="toggle-switch"
-                      ><input type="checkbox" id="n_rescueEmail" checked /><span
+                      ><input type="checkbox" id="n_rescue" checked /><span
                         class="toggle-slider"
                       ></span
                     ></label>
                   </div>
                   <div class="s-toggle-row">
                     <div>
-                      <div class="s-toggle-label">SMS Notifications</div>
-                      <div class="s-toggle-sub">SMS for critical rescues</div>
+                      <div class="s-toggle-label">Post / Story Alerts</div>
+                      <div class="s-toggle-sub">Approval aur naye posts</div>
                     </div>
                     <label class="toggle-switch"
-                      ><input type="checkbox" id="n_sms" /><span
+                      ><input type="checkbox" id="n_post" /><span
                         class="toggle-slider"
                       ></span
                     ></label>
                   </div>
                   <div class="s-toggle-row">
                     <div>
-                      <div class="s-toggle-label">WhatsApp Alerts</div>
-                      <div class="s-toggle-sub">
-                        WhatsApp messages for updates
-                      </div>
+                      <div class="s-toggle-label">Donation Alerts</div>
+                      <div class="s-toggle-sub">Naye donation pledges</div>
                     </div>
                     <label class="toggle-switch"
-                      ><input type="checkbox" id="n_whatsapp" checked /><span
+                      ><input type="checkbox" id="n_donation" checked /><span
                         class="toggle-slider"
                       ></span
                     ></label>
                   </div>
                   <div class="s-toggle-row">
                     <div>
-                      <div class="s-toggle-label">Weekly Reports</div>
-                      <div class="s-toggle-sub">Auto-send weekly summary</div>
+                      <div class="s-toggle-label">Weekly Summary</div>
+                      <div class="s-toggle-sub">Pichhle 7 din ka saar</div>
                     </div>
                     <label class="toggle-switch"
                       ><input type="checkbox" id="n_weekly" checked /><span
@@ -715,7 +704,7 @@
                   <div class="s-toggle-row">
                     <div>
                       <div class="s-toggle-label">New User Signup Alert</div>
-                      <div class="s-toggle-sub">Notify when new user joins</div>
+                      <div class="s-toggle-sub">Naya account banne par</div>
                     </div>
                     <label class="toggle-switch"
                       ><input type="checkbox" id="n_signup" /><span
@@ -744,22 +733,11 @@
                   </div>
                 </div>
                 <div class="settings-body">
-                  <div class="s-field">
-                    <label>OTP Provider</label>
-                    <select id="s_otpProvider">
-                      <option value="twilio">Twilio</option>
-                      <option value="msg91">MSG91</option>
-                      <option value="textlocal">Textlocal</option>
-                    </select>
-                  </div>
-                  <div class="s-field">
-                    <label>API Key / SID</label>
-                    <input
-                      type="text"
-                      id="s_otpKey"
-                      placeholder="Enter provider API key"
-                    />
-                  </div>
+                  <div class="s-field"><label>OTP Provider</label><select id="s_otpProvider"><option value="twilio">Twilio</option><option value="msg91">MSG91</option><option value="textlocal">Textlocal</option></select></div>
+                  <div class="s-field"><label>API Key / SID</label><input type="text" id="s_otpKey" placeholder="Service chalu karte waqt Render par daalein" disabled /></div>
+                  <p id="s_system" style="font-size:13px;color:var(--text-muted);line-height:1.8"></p>
+                  <p style="font-size:12px;color:var(--text-muted)">API keys sirf Render par rakhi jaati hain.</p>
+                  <div class="s-field"><label>Instagram page link (footer)</label><input type="url" id="s_instagramUrl" placeholder="https://instagram.com/..." /></div>
                   <div class="s-toggle-row">
                     <div>
                       <div class="s-toggle-label">Google Login</div>
@@ -789,7 +767,7 @@
                   <div class="s-toggle-row">
                     <div>
                       <div class="s-toggle-label">Instagram Login</div>
-                      <div class="s-toggle-sub">Allow Instagram OAuth</div>
+                      <div class="s-toggle-sub">Footer mein Instagram link dikhayein</div>
                     </div>
                     <label class="toggle-switch"
                       ><input type="checkbox" id="auth_insta" /><span
@@ -831,9 +809,7 @@
                           border-radius: 8px;
                         "
                       />
-                      <span style="color: #7d8590; font-size: 13px"
-                        >Current: Deep Forest Green</span
-                      >
+                      
                     </div>
                   </div>
                   <div class="s-field">
@@ -851,11 +827,11 @@
                           border-radius: 8px;
                         "
                       />
-                      <span style="color: #7d8590; font-size: 13px"
-                        >Current: Warm Amber</span
-                      >
+                      
                     </div>
                   </div>
+                  <div class="s-field"><label>Website banner text</label><input type="text" id="s_bannerText" maxlength="200" /></div>
+                  <div class="s-field"><label>Admin theme</label><select id="s_adminTheme"><option value="dark">Dark</option><option value="light">Light</option></select></div>
                   <div class="s-field">
                     <label>Items Per Page</label>
                     <select id="s_perPage">
@@ -973,7 +949,6 @@
       "
     ></div>
 
-    <script src="../Js/admin.js"></script>
-    <script src="../Js/admin-stories.js"></script>
+    <script src="../Js/admin.js?v=10"></script>
   </body>
 </html>

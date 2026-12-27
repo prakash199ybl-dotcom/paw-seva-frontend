@@ -151,7 +151,7 @@ An old "demo" session has no real token; the user must log out and log in again.
 - Dashboard profile settings are saved only in the browser.
 - There is no "Report a rescue" form yet (the backend is ready).
 - Home page numbers are fixed, not live.
-- **Security fix needed:** the admin login page has the admin email and password `admin123` pre-filled, and `admin.js` has a demo login. Remove both before showing the site publicly.
+- **Security fix needed:** the admin login page has the admin email and password `(password yahan nahi likha)` pre-filled, and `admin.js` has a demo login. Remove both before showing the site publicly.
 
 ## 10. Version history
 

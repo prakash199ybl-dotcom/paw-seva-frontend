@@ -7,13 +7,15 @@
     return data;
   };
 
-  // 1) Upar ke numbers
-  getJson('/activities/stats').then(({ stats }) => {
+  // 1) Upar ke numbers (CHANGE: har 10 sec mein)
+  const loadStats = () => getJson('/activities/stats').then(({ stats }) => {
     document.querySelectorAll('[data-stat]').forEach((el) => {
       const n = stats[el.dataset.stat];
       if (typeof n === 'number') el.textContent = n.toLocaleString('en-IN');
     });
   }).catch(() => { /* "—" hi rahega */ });
+  loadStats();
+  setInterval(() => { if (!document.hidden) loadStats(); }, 10000);
 
   // 2) City strip aur compassion photos ke liye community posts
   const strip = document.getElementById('cityStrip');
