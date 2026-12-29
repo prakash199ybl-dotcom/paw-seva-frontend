@@ -369,3 +369,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   showLogin();
 });
+
+// ── CHANGE: Help Room aur Animals ──
+TITLES.helproom = 'Help Room & Animals';
+LOADERS.helproom = async () => {
+  const [c, a] = await Promise.all([api('/community/admin'), api('/animals/admin')]);
+  rows('hrRequests', c.requests, u => [esc(u.name), esc(u.role), esc(u.phone || '—'), esc(u.cityRoom),
+    act('✓ Verify', 'PATCH', `/community/admin/members/${u._id}`, { action: 'approve' }, '', 'approve') + act('✕ Reject', 'PATCH', `/community/admin/members/${u._id}`, { action: 'reject' }, '', 'dismiss')]);
+  rows('hrMembers', c.members, u => [esc(u.pwsId), esc(u.name), esc(u.role), esc(u.cityRoom),
+    act('Remove', 'PATCH', `/community/admin/members/${u._id}`, { action: 'remove' }, u.name + ' ko help room se hatayein?', 'dismiss')]);
+  rows('hrMessages', c.messages, m => [esc(m.pwsId), esc(m.room), `${esc(m.text)}${/^https:/.test(m.image) ? ` <a href="${esc(m.image)}" target="_blank" rel="noopener">📷</a>` : ''}`,
+    `${esc(m.kind)} · ${esc(m.status)}`, esc(m.reports), act('Delete', 'DELETE', `/community/messages/${m._id}`, null, 'Message delete karein?', 'dismiss')]);
+  rows('hrAnimals', a.animals, x => [`${esc(x.name)}${/^https:/.test(x.photo) ? ` <a href="${esc(x.photo)}" target="_blank" rel="noopener">📷</a>` : ''}`, `${esc(x.species)} · ${esc(x.city)}`,
+    x.interested.map(i => esc(`${i.name} ${i.phone || i.email || ''}`)).join('<br>') || '—', x.approved ? pill('live', 'active') : pill('pending', 'pending'),
+    (x.approved ? '' : act('✓ Approve', 'PATCH', `/animals/${x._id}`, { approved: true }, '', 'approve')) + act('Delete', 'DELETE', `/animals/${x._id}`, null, 'Profile delete karein?', 'dismiss')]);
+};

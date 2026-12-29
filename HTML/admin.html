@@ -100,7 +100,8 @@
           <a href="#" onclick="showSection('community', this)"
             ><span class="icon">📸</span> Community Posts</a
           >
-          <a href="#" onclick="showSection('activity', this)"><span class="icon">🧾</span> Activity Log</a>
+          <a href="#" onclick="showSection('helproom', this)"><span class="icon">🤝</span> Help Room</a>
+        <a href="#" onclick="showSection('activity', this)"><span class="icon">🧾</span> Activity Log</a>
         <a href="#" onclick="showSection('settings', this)"
             ><span class="icon">⚙️</span> Settings</a
           >
@@ -495,6 +496,8 @@
             <table><thead><tr><th>Name</th><th>Role</th><th>Phone</th><th>City</th><th>Email</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead><tbody id="ngoBody"></tbody></table>
           </div>
         </div>
+
+        <div id="section-helproom" style="display: none"><div class="panel"><div class="panel-header"><span class="panel-title">Verification requests</span></div><table><thead><tr><th>Name</th><th>Role</th><th>Phone</th><th>City</th><th>Action</th></tr></thead><tbody id="hrRequests"></tbody></table></div><div class="panel"><div class="panel-header"><span class="panel-title">Members</span></div><table><thead><tr><th>ID</th><th>Name</th><th>Role</th><th>City</th><th>Action</th></tr></thead><tbody id="hrMembers"></tbody></table></div><div class="panel"><div class="panel-header"><span class="panel-title">Messages (report wale upar)</span></div><table><thead><tr><th>ID</th><th>City</th><th>Message</th><th>Type</th><th>Reports</th><th>Action</th></tr></thead><tbody id="hrMessages"></tbody></table></div><div class="panel"><div class="panel-header"><span class="panel-title">Animal profiles</span></div><table><thead><tr><th>Name</th><th>Type</th><th>Interested</th><th>Status</th><th>Action</th></tr></thead><tbody id="hrAnimals"></tbody></table></div></div>
 
         <div id="section-activity" style="display: none">
           <div class="panel">
@@ -949,7 +952,7 @@
       "
     ></div>
 
-    <script src="../Js/admin.js?v=11"></script>
-    <script src="../Js/common.js?v=11"></script>
+    <script src="../Js/admin.js?v=12"></script>
+    <script src="../Js/common.js?v=12"></script>
 </body>
 </html>

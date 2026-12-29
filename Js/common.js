@@ -34,6 +34,16 @@
     });
   }
 
+  // CHANGE: Community page ka link
+  const menu = document.querySelector('.nav-links');
+  if (menu) {
+    const a = document.createElement('a');
+    a.href = '/HTML/community.html';
+    a.textContent = '🤝 Community';
+    a.id = 'communityLink';
+    menu.appendChild(a);
+  }
+
   function run() { paint(document.body); shrink(document.body); }
   new MutationObserver(run).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['src'] });
   run();
