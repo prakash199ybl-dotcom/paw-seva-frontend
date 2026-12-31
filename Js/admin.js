@@ -26,7 +26,7 @@ async function api(path, method = 'GET', body) {
   if (token) headers.Authorization = 'Bearer ' + token;
   const res = await fetch(API + path, { method, headers, cache: 'no-store', body: body ? JSON.stringify(body) : undefined });
   const data = await res.json().catch(() => ({}));
-  if ((res.status === 401 || res.status === 403) && path !== '/auth/login') showLogin('Session khatam. Dobara login karein.');
+  if ((res.status === 401 || res.status === 403) && path !== '/auth/login') showLogin('Your session has ended. Please log in again.');
   if (!res.ok || data.success === false) throw new Error(data.message || 'Server error ' + res.status);
   return data;
 }
@@ -87,7 +87,7 @@ async function load(name) {
   try {
     await LOADERS[name]();
     $('lastUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN');
-  } catch (err) { $('lastUpdated').textContent = 'Load nahi hua: ' + err.message; }
+  } catch (err) { $('lastUpdated').textContent = 'Could not load: ' + err.message; }
 }
 function refreshAll(auto) {
   loadNotifications().catch(() => {});
@@ -107,7 +107,7 @@ function rows(bodyId, list, cells) {
   const total = Math.max(1, Math.ceil(list.length / perPage));
   const page = pages[bodyId] = Math.min(pages[bodyId] || 1, total);
   body.innerHTML = list.slice((page - 1) * perPage, page * perPage).map(r => `<tr>${cells(r).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')
-    || `<tr><td colspan="${cols}" style="text-align:center;color:var(--text-muted);padding:20px">Abhi koi data nahi hai.</td></tr>`;
+    || `<tr><td colspan="${cols}" style="text-align:center;color:var(--text-muted);padding:20px">No data yet.</td></tr>`;
   if (total > 1) {
     body.insertAdjacentHTML('beforeend', `<tr><td colspan="${cols}" style="text-align:center">
       <button type="button" class="btn-sm view" data-page="${bodyId}" data-step="-1">‹ Prev</button> Page ${page} / ${total}
@@ -125,7 +125,7 @@ function rescueCells(x, withReporter) {
   cells.push(day(x.createdAt),
     pill(x.status, x.status === 'pending' ? 'pending' : x.status === 'dismissed' ? 'critical' : 'active') + (x.assignedTo?.name ? `<br><small>${esc(x.assignedTo.name)}</small>` : ''),
     (open ? dispatch + act('✓ Resolve', 'PATCH', `/rescues/${x._id}`, { status: 'resolved' }, '', 'approve') + act('Dismiss', 'PATCH', `/rescues/${x._id}`, { status: 'dismissed' }) : '')
-    + act('Delete', 'DELETE', `/rescues/${x._id}`, null, 'Rescue delete karein?', 'dismiss'));
+    + act('Delete', 'DELETE', `/rescues/${x._id}`, null, 'Delete this rescue?', 'dismiss'));
   return cells;
 }
 const loadHelpers = async () => { helpers = (await api('/users?limit=1000')).users.filter(u => u.isActive && ['Volunteer', 'NGO'].includes(u.role)); };
@@ -135,7 +135,7 @@ async function userRows(bodyId, list) {
     pill(u.isActive ? 'Active' : 'Disabled', u.isActive ? 'active' : 'critical'),
     `<button type="button" class="btn-sm view" data-user="${esc(JSON.stringify(u))}">View</button> ` + (u.role === 'admin' ? '' :
       act(u.isActive ? 'Disable' : 'Enable', 'PATCH', `/users/${u._id}/toggle`, null, '', u.isActive ? 'dismiss' : 'approve')
-      + act('Delete', 'DELETE', `/users/${u._id}`, null, u.name + ' ko hamesha ke liye delete karein?', 'dismiss'))]);
+      + act('Delete', 'DELETE', `/users/${u._id}`, null, u.name + ' will be deleted permanently. Continue?', 'dismiss'))]);
 }
 async function loadUsersFull(search = '', role = 'all') {
   const q = String(search).trim().toLowerCase();
@@ -150,7 +150,7 @@ function thumb(url, video) {
 }
 function postCards(title, list, make) {
   return `<h4 style="grid-column:1/-1;color:var(--text)">${title} (${list.length})</h4>` + (list.map(x => `<div class="admin-post-card">${make(x)}</div>`).join('')
-    || '<p style="grid-column:1/-1;color:var(--text-muted)">Abhi kuch nahi.</p>');
+    || '<p style="grid-column:1/-1;color:var(--text-muted)">Nothing here yet.</p>');
 }
 const postInfo = (x, url, who) => `${thumb(url, x.mediaType === 'video')}<div style="font-size:13px;color:var(--text)">${x.mediaType === 'video' ? '🎬 ' : ''}${esc(x.caption)}</div>
   <div style="font-size:11px;color:var(--text-muted);margin:6px 0 10px">👤 ${esc(who)} · 📍 ${esc(x.location || '—')} · ${day(x.createdAt)} · ❤️ ${x.likes || 0}</div>`;
@@ -184,7 +184,7 @@ const LOADERS = {
   async feeding() {
     const d = await api('/feeding?limit=1000');
     rows('feedingBody', d.logs, x => [esc(x.feeder?.name || '—'), esc(x.location), `${esc(x.animalCount)} ${esc(x.animalType)}`, esc(x.foodType), day(x.fedAt || x.createdAt),
-      act('Delete', 'DELETE', `/feeding/${x._id}`, null, 'Log delete karein?', 'dismiss')]);
+      act('Delete', 'DELETE', `/feeding/${x._id}`, null, 'Delete this log?', 'dismiss')]);
   },
   async ngo() { userRows('ngoBody', (await api('/users?role=NGO&limit=500')).users); },
   async campaigns() {
@@ -194,8 +194,8 @@ const LOADERS = {
       <div style="height:8px;background:var(--dark3);border-radius:4px;margin:10px 0"><div style="height:8px;border-radius:4px;background:var(--green-light);width:${Math.min(100, c.raised / c.goal * 100)}%"></div></div>
       <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">Pledged ${rs(c.raised)} / ${rs(c.goal)} · Ends ${day(c.endsAt)}</div>
       ${act(c.status === 'active' ? 'Complete' : 'Reopen', 'PATCH', `/campaigns/${c._id}`, { status: c.status === 'active' ? 'completed' : 'active' })}
-      ${act('Delete', 'DELETE', `/campaigns/${c._id}`, null, 'Campaign delete karein?', 'dismiss')}</div>`).join('')
-      || '<p style="color:var(--text-muted)">Abhi koi campaign nahi.</p>';
+      ${act('Delete', 'DELETE', `/campaigns/${c._id}`, null, 'Delete this campaign?', 'dismiss')}</div>`).join('')
+      || '<p style="color:var(--text-muted)">No campaigns yet.</p>';
   },
   async community() {
     const [sp, wp, sl, wl] = await Promise.all(['/stories/manage?status=pending', '/activities/manage?status=pending', '/stories/manage?status=approved', '/activities/manage?status=approved'].map(p => api(p)));
@@ -203,10 +203,10 @@ const LOADERS = {
     const inStory = new Set(sp.stories.map(s => s.mediaUrl));
     const wallOnly = wp.activities.filter(a => !inStory.has(a.image));
     const story = (live) => (s) => postInfo(s, s.mediaUrl, s.userName) + (live
-      ? act(s.pinned ? 'Unpin' : '📌 Pin', 'PATCH', `/stories/${s._id}/pin`) + act('✕ Delete', 'DELETE', `/stories/${s._id}`, null, 'Story delete karein?', 'dismiss')
-      : act('✓ Approve', 'PATCH', `/stories/${s._id}/approve`, null, '', 'approve') + act('✕ Reject', 'DELETE', `/stories/${s._id}`, null, 'Reject karke delete karein?', 'dismiss'));
+      ? act(s.pinned ? 'Unpin' : '📌 Pin', 'PATCH', `/stories/${s._id}/pin`) + act('✕ Delete', 'DELETE', `/stories/${s._id}`, null, 'Delete this story?', 'dismiss')
+      : act('✓ Approve', 'PATCH', `/stories/${s._id}/approve`, null, '', 'approve') + act('✕ Reject', 'DELETE', `/stories/${s._id}`, null, 'Reject and delete this?', 'dismiss'));
     const post = (live) => (a) => postInfo(a, a.image, a.name) + (live ? '' : act('✓ Approve', 'PATCH', `/activities/${a._id}/approve`, null, '', 'approve'))
-      + act(live ? '✕ Delete' : '✕ Reject', 'DELETE', `/activities/${a._id}`, null, 'Post delete karein?', 'dismiss');
+      + act(live ? '✕ Delete' : '✕ Reject', 'DELETE', `/activities/${a._id}`, null, 'Delete this post?', 'dismiss');
     $('communityPostsAdmin').innerHTML = postCards('⏳ Stories — approval pending', sp.stories, story(false)) + postCards('⏳ Wall posts — approval pending', wallOnly, post(false))
       + postCards('🟢 Live stories', sl.stories, story(true)) + postCards('🟢 Live wall posts', wl.activities, post(true));
   },
@@ -238,7 +238,7 @@ async function saveSettings(group) {
       await api('/admin/account', 'PUT', { name: $('s_adminName').value });
       setAdminName($('s_adminName').value);
       if (current || next) {
-        if (next !== $('s_confirmPass').value) return showToast('Dono naye password same nahi hain.');
+        if (next !== $('s_confirmPass').value) return showToast('The new passwords do not match.');
         await api('/admin/password', 'PUT', { current, next });
         $('s_currPass').value = $('s_newPass').value = $('s_confirmPass').value = '';
       }
@@ -251,7 +251,7 @@ async function saveSettings(group) {
       await loadTheme();
       await load('settings');
     }
-    showToast('Save ho gaya ✓');
+    showToast('Saved ✓');
   } catch (err) { showToast(err.message); }
 }
 
@@ -259,24 +259,24 @@ async function saveSettings(group) {
 async function quickAction(type) {
   try {
     if (type === 'campaign') {
-      const name = prompt('Campaign ka naam?');
+      const name = prompt('Campaign name?');
       if (!name) return;
       const goal = Number(prompt('Goal amount (₹)?'));
-      if (!(goal >= 1)) return showToast('Sahi goal amount likhein.');
+      if (!(goal >= 1)) return showToast('Enter a valid goal amount.');
       await api('/campaigns', 'POST', { name, goal });
-      showSection('campaigns'); showToast('Campaign ban gaya ✓');
+      showSection('campaigns'); showToast('Campaign created ✓');
     } else if (type === 'alert') {
-      const text = prompt('Website par kya announcement dikhana hai? (hatane ke liye khali chhodein)');
+      const text = prompt('What announcement should the website show? (Leave empty to remove it)');
       if (text === null) return;
       await api('/admin/announce', 'POST', { text });
-      showToast(text.trim() ? 'Alert bhej diya ✓' : 'Alert hata diya ✓');
+      showToast(text.trim() ? 'Alert sent ✓' : 'Alert removed ✓');
     } else if (type === 'ngo') {
-      const contact = prompt('NGO ke registered user ka phone ya email:');
+      const contact = prompt('Phone or email of the registered NGO user:');
       if (!contact) return;
       const d = await api('/admin/ngo', 'PATCH', { contact });
-      showSection('ngo'); showToast(d.user.name + ' ab NGO partner hai ✓');
+      showSection('ngo'); showToast(d.user.name + ' is now an NGO partner ✓');
     } else if (type === 'report') await exportData('rescues');
-    else if (type === 'dispatch') { showSection('rescues'); showToast('Rescue ke saamne "Dispatch" se volunteer chunein.'); }
+    else if (type === 'dispatch') { showSection('rescues'); showToast('Choose a volunteer with "Dispatch" next to a rescue.'); }
   } catch (err) { showToast(err.message); }
 }
 
@@ -293,7 +293,7 @@ async function exportData(type) {
   try {
     const [path, key, map] = EXPORTS[type];
     const list = (await api(path))[key].map(map);
-    if (!list.length) return showToast('Export ke liye data nahi hai.');
+    if (!list.length) return showToast('There is no data to export.');
     // = + - @ se shuru text Excel mein formula na bane
     const cell = v => { const t = String(v ?? ''); return '"' + (/^[=+\-@]/.test(t) ? "'" + t : t).replace(/"/g, '""') + '"'; };
     const csv = [Object.keys(list[0]), ...list.map(Object.values)].map(r => r.map(cell).join(',')).join('\r\n');
@@ -305,10 +305,10 @@ async function exportData(type) {
 }
 
 async function confirmDangerAction() {
-  if (prompt('1 saal se purane band rescues aur activity logs hamesha ke liye hatenge. Pakka ho to DELETE likhein.') !== 'DELETE') return;
+  if (prompt('Closed rescues and activity logs older than 1 year will be deleted permanently. Type DELETE to confirm.') !== 'DELETE') return;
   try {
     const d = await api('/admin/purge', 'DELETE');
-    showToast(`Hataye: ${d.rescues} rescues, ${d.logs} logs`);
+    showToast(`Deleted: ${d.rescues} rescues, ${d.logs} logs`);
   } catch (err) { showToast(err.message); }
 }
 
@@ -318,7 +318,7 @@ async function loadNotifications() {
   const d = await api('/notifications');
   latestNote = Math.max(0, ...d.items.filter(n => n.at).map(n => Date.parse(n.at)));
   document.querySelector('.notif-dot').style.display = latestNote > Number(localStorage.getItem('ps_admin_seen') || 0) ? '' : 'none';
-  $('notifList').innerHTML = d.items.map(n => `<div style="padding:8px 0;border-bottom:1px solid var(--border)">${esc(n.text)}<br><small style="color:var(--text-muted)">${esc(when(n.at))}</small></div>`).join('') || 'Abhi koi notification nahi.';
+  $('notifList').innerHTML = d.items.map(n => `<div style="padding:8px 0;border-bottom:1px solid var(--border)">${esc(n.text)}<br><small style="color:var(--text-muted)">${esc(when(n.at))}</small></div>`).join('') || 'No notifications yet.';
 }
 function toggleNotifications() {
   const box = $('notifPanel');
@@ -341,7 +341,7 @@ document.addEventListener('click', async (e) => {
   b.disabled = true;
   try {
     await api(b.dataset.p, b.dataset.m, b.dataset.b ? JSON.parse(b.dataset.b) : null);
-    showToast('Ho gaya ✓');
+    showToast('Done ✓');
     await load(section);
   } catch (err) { showToast(err.message); b.disabled = false; }
 });
@@ -350,7 +350,7 @@ document.addEventListener('change', async (e) => {
   if (!sel || !sel.value) return;
   try {
     await api(`/admin/rescues/${sel.dataset.assign}/assign`, 'PATCH', { userId: sel.value });
-    showToast('Team dispatch ho gayi 🚑');
+    showToast('Team dispatched 🚑');
     await load(section);
   } catch (err) { showToast(err.message); }
 });
@@ -377,10 +377,10 @@ LOADERS.helproom = async () => {
   rows('hrRequests', c.requests, u => [esc(u.name), esc(u.role), esc(u.phone || '—'), esc(u.cityRoom),
     act('✓ Verify', 'PATCH', `/community/admin/members/${u._id}`, { action: 'approve' }, '', 'approve') + act('✕ Reject', 'PATCH', `/community/admin/members/${u._id}`, { action: 'reject' }, '', 'dismiss')]);
   rows('hrMembers', c.members, u => [esc(u.pwsId), esc(u.name), esc(u.role), esc(u.cityRoom),
-    act('Remove', 'PATCH', `/community/admin/members/${u._id}`, { action: 'remove' }, u.name + ' ko help room se hatayein?', 'dismiss')]);
+    act('Remove', 'PATCH', `/community/admin/members/${u._id}`, { action: 'remove' }, u.name + ': remove from the help room?', 'dismiss')]);
   rows('hrMessages', c.messages, m => [esc(m.pwsId), esc(m.room), `${esc(m.text)}${/^https:/.test(m.image) ? ` <a href="${esc(m.image)}" target="_blank" rel="noopener">📷</a>` : ''}`,
-    `${esc(m.kind)} · ${esc(m.status)}`, esc(m.reports), act('Delete', 'DELETE', `/community/messages/${m._id}`, null, 'Message delete karein?', 'dismiss')]);
+    `${esc(m.kind)} · ${esc(m.status)}`, esc(m.reports), act('Delete', 'DELETE', `/community/messages/${m._id}`, null, 'Delete this message?', 'dismiss')]);
   rows('hrAnimals', a.animals, x => [`${esc(x.name)}${/^https:/.test(x.photo) ? ` <a href="${esc(x.photo)}" target="_blank" rel="noopener">📷</a>` : ''}`, `${esc(x.species)} · ${esc(x.city)}`,
     x.interested.map(i => esc(`${i.name} ${i.phone || i.email || ''}`)).join('<br>') || '—', x.approved ? pill('live', 'active') : pill('pending', 'pending'),
-    (x.approved ? '' : act('✓ Approve', 'PATCH', `/animals/${x._id}`, { approved: true }, '', 'approve')) + act('Delete', 'DELETE', `/animals/${x._id}`, null, 'Profile delete karein?', 'dismiss')]);
+    (x.approved ? '' : act('✓ Approve', 'PATCH', `/animals/${x._id}`, { approved: true }, '', 'approve')) + act('Delete', 'DELETE', `/animals/${x._id}`, null, 'Delete this profile?', 'dismiss')]);
 };

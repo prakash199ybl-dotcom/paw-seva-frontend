@@ -39,7 +39,7 @@
   if (menu) {
     const a = document.createElement('a');
     a.href = '/HTML/community.html';
-    a.textContent = '🤝 Community';
+    a.textContent = '🤝 Paw Seva Hub';
     a.id = 'communityLink';
     menu.appendChild(a);
   }
@@ -55,7 +55,7 @@
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt_ = e; });
   if (button) button.onclick = async () => {
     if (prompt_) { prompt_.prompt(); prompt_ = null; return; }
-    alert('Install karne ke liye browser menu (⋮) kholein aur "Install app" ya "Add to Home screen" chunein. iPhone par Safari mein Share dabakar "Add to Home Screen" chunein.');
+    alert('To install, open the browser menu (⋮) and choose "Install app" or "Add to Home screen". On iPhone, tap Share in Safari and choose "Add to Home Screen".');
   };
   if (button && new URLSearchParams(location.search).get('install')) button.scrollIntoView();
 })();

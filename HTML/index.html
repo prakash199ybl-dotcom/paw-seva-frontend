@@ -10,7 +10,7 @@
     />
     
     <link rel="stylesheet" href="../CSS/style.css" />
-    <link rel="stylesheet" href="../CSS/stories.css?v=9" /> <!-- CHANGE: purana cache hatane ke liye -->
+    <link rel="stylesheet" href="../CSS/stories.css?v=14" /> <!-- CHANGE: purana cache hatane ke liye -->
     <style>
       #toast {
         position: fixed;
@@ -42,6 +42,7 @@
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#1e4d3f" />
+    <link rel="stylesheet" href="../CSS/mobile.css?v=14" /> <!-- CHANGE -->
   </head>
   <body>
     <!-- ===== COMMUNITY UPLOAD STRIP ===== -->
@@ -398,7 +399,7 @@
       <!-- CHANGE: app QR aur policy links -->
       <div style="text-align:center;padding:18px 12px">
         <img src="/assets/qr-install.png" alt="Scan to install Paw Seva" width="150" height="150" style="background:#fff;border-radius:10px;padding:6px" loading="lazy" />
-        <p style="margin:8px 0">QR scan karke Paw Seva app install karein</p>
+        <p style="margin:8px 0">Scan the QR code to install the Paw Seva app</p>
         <button type="button" id="installBtn" style="background:var(--accent,#f4a24d);border:0;border-radius:24px;padding:10px 20px;font-weight:700;cursor:pointer">📲 Install App</button>
         <p style="margin-top:12px"><a href="/HTML/privacy.html" style="color:inherit">Privacy Policy</a> · <a href="/HTML/terms.html" style="color:inherit">Terms</a></p>
       </div>
@@ -643,7 +644,7 @@
   <div class="modal-box upload-modal-box">
     <span class="modal-close" onclick="closeUploadModal()">×</span>
     <div class="modal-logo">📸 <span>Share Your Story</span></div>
-    <p style="text-align:center;color:#666;font-size:14px;margin-bottom:20px">Photo ya chhoti video (max 30 sec) share karein!</p>
+    <p style="text-align:center;color:#666;font-size:14px;margin-bottom:20px">Share a photo or a short video (max 30 sec)!</p>
 
     <div class="upload-drop-zone" id="uploadDropZone" onclick="document.getElementById('photoFileInput').click()">
       <i class="fas fa-cloud-upload-alt"></i>
@@ -659,11 +660,11 @@
     </div>
 
     <div class="form-group" style="margin-top:14px">
-      <label>Post kahan karein?</label>
+      <label>Where should it be posted?</label>
       <select id="postTo">
         <option value="both">📸 Story banner + Community Wall</option>
-        <option value="story">⏱️ Sirf Story banner</option>
-        <option value="wall">🧱 Sirf Community Wall</option>
+        <option value="story">⏱️ Story banner only</option>
+        <option value="wall">🧱 Community wall only</option>
       </select>
     </div>
     <div class="form-group">
@@ -703,15 +704,15 @@
 </div>
 
     <div id="toast"></div>
-    <script src="../Js/main.js?v=12"></script>
-    <script src="../Js/stories.js?v=12"></script>
-    <script src="../Js/auth-otp.js?v=12"></script>
+    <script src="../Js/main.js?v=14"></script>
+    <script src="../Js/stories.js?v=14"></script>
+    <script src="../Js/auth-otp.js?v=14"></script>
     <script src="../Js/social-login.js"></script>
-    <script src="../Js/report.js?v=12"></script>
-    <script src="../Js/extras.js?v=12"></script>
-    <script src="../Js/common.js?v=12"></script>
-    <script src="../Js/site.js?v=12"></script> <!-- CHANGE -->
-    <script src="../Js/home-data.js?v=12"></script> <!-- CHANGE -->
+    <script src="../Js/report.js?v=14"></script>
+    <script src="../Js/extras.js?v=14"></script>
+    <script src="../Js/common.js?v=14"></script>
+    <script src="../Js/site.js?v=14"></script> <!-- CHANGE -->
+    <script src="../Js/home-data.js?v=14"></script> <!-- CHANGE -->
     <script>
       // FIX 2: Page load pe session check — Join Paw Seva hide/show
       window.addEventListener("load", () => {
@@ -741,5 +742,6 @@
         }
       });
     </script>
-  </body>
+    <script src="../Js/mobile.js?v=14"></script> <!-- CHANGE -->
+</body>
 </html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Paw Seva — Community</title>
+  <title>Paw Seva Hub</title>
   <link rel="icon" href="/assets/favicon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -16,27 +16,28 @@
     button,select,input,textarea{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid #cbd5d1;background:#fff;color:var(--ink)}
     button{cursor:pointer;white-space:nowrap}
     button.on,button.main{background:var(--green);color:#fff;border-color:var(--green)}
-    main{max-width:760px;margin:auto;padding:0 12px 40px}
+    nav{max-width:760px;margin:auto;flex-wrap:wrap} main{max-width:760px;margin:auto;padding:0 12px 40px}
     .card{background:#fff;border:1px solid #e4ddcf;border-radius:14px;padding:14px;margin:10px 0}
     .card.help{border-left:5px solid #c62828}.card.done{border-left:5px solid #2f8f5b;opacity:.8}
     .card img{max-width:100%;max-height:320px;border-radius:10px;display:block;margin:8px 0}
     .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
     .muted{color:#6b6b6b;font-size:13px}
-    form.stack{display:grid;gap:8px}
+    form.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:8px} /* CHANGE: mobile par bahar na nikle */
+    *{box-sizing:border-box} input,textarea,select{max-width:100%;font-size:16px} header{flex-wrap:wrap}
     #feed{max-height:55vh;overflow:auto}
     #map{height:420px;border-radius:14px}
     #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--green);color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:2000}
   </style>
 </head>
 <body>
-  <header><a href="/">🐾 Paw Seva</a><a href="/HTML/dashboard.html">Dashboard</a></header>
+  <header><a href="/">🐾 Paw Seva Hub</a><span style="display:flex;gap:16px"><a href="/">🏠 Home</a><a href="/HTML/dashboard.html">📊 Dashboard</a></span></header>
   <nav id="tabs"></nav>
   <main id="view"></main>
   <div id="toast"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
-  <script src="/Js/extras.js?v=12"></script>
-  <script src="/Js/community.js?v=12"></script>
-  <script src="/Js/common.js?v=12"></script>
+  <script src="/Js/extras.js?v=14"></script>
+  <script src="/Js/community.js?v=14"></script>
+  <script src="/Js/common.js?v=14"></script>
 </body>
 </html>

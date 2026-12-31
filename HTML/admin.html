@@ -16,6 +16,8 @@
       <!-- CHANGE: naya logo -->
     <link rel="icon" href="/assets/favicon.png" />
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="stylesheet" href="../CSS/mobile.css?v=14" /> <!-- CHANGE -->
+    <link rel="stylesheet" href="../CSS/theme.css?v=14" />
   </head>
   <body>
     <!-- ===== LOGIN SCREEN ===== -->
@@ -497,7 +499,7 @@
           </div>
         </div>
 
-        <div id="section-helproom" style="display: none"><div class="panel"><div class="panel-header"><span class="panel-title">Verification requests</span></div><table><thead><tr><th>Name</th><th>Role</th><th>Phone</th><th>City</th><th>Action</th></tr></thead><tbody id="hrRequests"></tbody></table></div><div class="panel"><div class="panel-header"><span class="panel-title">Members</span></div><table><thead><tr><th>ID</th><th>Name</th><th>Role</th><th>City</th><th>Action</th></tr></thead><tbody id="hrMembers"></tbody></table></div><div class="panel"><div class="panel-header"><span class="panel-title">Messages (report wale upar)</span></div><table><thead><tr><th>ID</th><th>City</th><th>Message</th><th>Type</th><th>Reports</th><th>Action</th></tr></thead><tbody id="hrMessages"></tbody></table></div><div class="panel"><div class="panel-header"><span class="panel-title">Animal profiles</span></div><table><thead><tr><th>Name</th><th>Type</th><th>Interested</th><th>Status</th><th>Action</th></tr></thead><tbody id="hrAnimals"></tbody></table></div></div>
+        <div id="section-helproom" style="display: none"><div class="panel"><div class="panel-header"><span class="panel-title">Verification requests</span></div><table><thead><tr><th>Name</th><th>Role</th><th>Phone</th><th>City</th><th>Action</th></tr></thead><tbody id="hrRequests"></tbody></table></div><div class="panel"><div class="panel-header"><span class="panel-title">Members</span></div><table><thead><tr><th>ID</th><th>Name</th><th>Role</th><th>City</th><th>Action</th></tr></thead><tbody id="hrMembers"></tbody></table></div><div class="panel"><div class="panel-header"><span class="panel-title">Messages (reported first)</span></div><table><thead><tr><th>ID</th><th>City</th><th>Message</th><th>Type</th><th>Reports</th><th>Action</th></tr></thead><tbody id="hrMessages"></tbody></table></div><div class="panel"><div class="panel-header"><span class="panel-title">Animal profiles</span></div><table><thead><tr><th>Name</th><th>Type</th><th>Interested</th><th>Status</th><th>Action</th></tr></thead><tbody id="hrAnimals"></tbody></table></div></div>
 
         <div id="section-activity" style="display: none">
           <div class="panel">
@@ -654,16 +656,16 @@
                   </div>
                 </div>
                 <div class="settings-body">
-                  <div class="s-toggle-row"><div><div class="s-toggle-label">Email Alerts for Rescues</div><div class="s-toggle-sub">Get email on new rescue request (service jodni baaki)</div></div>
+                  <div class="s-toggle-row"><div><div class="s-toggle-label">Email Alerts for Rescues</div><div class="s-toggle-sub">Get email on new rescue request (service not connected yet)</div></div>
                     <label class="toggle-switch"><input type="checkbox" id="n_email" /><span class="toggle-slider"></span></label></div>
-                  <div class="s-toggle-row"><div><div class="s-toggle-label">SMS Notifications</div><div class="s-toggle-sub">Service jodni baaki</div></div>
+                  <div class="s-toggle-row"><div><div class="s-toggle-label">SMS Notifications</div><div class="s-toggle-sub">Service not connected yet</div></div>
                     <label class="toggle-switch"><input type="checkbox" id="n_sms" /><span class="toggle-slider"></span></label></div>
-                  <div class="s-toggle-row"><div><div class="s-toggle-label">WhatsApp Alerts</div><div class="s-toggle-sub">WhatsApp messages for updates (service jodni baaki)</div></div>
+                  <div class="s-toggle-row"><div><div class="s-toggle-label">WhatsApp Alerts</div><div class="s-toggle-sub">WhatsApp messages for updates (service not connected yet)</div></div>
                     <label class="toggle-switch"><input type="checkbox" id="n_whatsapp" /><span class="toggle-slider"></span></label></div>
                   <div class="s-toggle-row">
                     <div>
                       <div class="s-toggle-label">Rescue Alerts</div>
-                      <div class="s-toggle-sub">Naye rescue aur status (app ke andar)</div>
+                      <div class="s-toggle-sub">New rescues and status (inside the app)</div>
                     </div>
                     <label class="toggle-switch"
                       ><input type="checkbox" id="n_rescue" checked /><span
@@ -674,7 +676,7 @@
                   <div class="s-toggle-row">
                     <div>
                       <div class="s-toggle-label">Post / Story Alerts</div>
-                      <div class="s-toggle-sub">Approval aur naye posts</div>
+                      <div class="s-toggle-sub">Approvals and new posts</div>
                     </div>
                     <label class="toggle-switch"
                       ><input type="checkbox" id="n_post" /><span
@@ -685,7 +687,7 @@
                   <div class="s-toggle-row">
                     <div>
                       <div class="s-toggle-label">Donation Alerts</div>
-                      <div class="s-toggle-sub">Naye donation pledges</div>
+                      <div class="s-toggle-sub">New donation pledges</div>
                     </div>
                     <label class="toggle-switch"
                       ><input type="checkbox" id="n_donation" checked /><span
@@ -696,7 +698,7 @@
                   <div class="s-toggle-row">
                     <div>
                       <div class="s-toggle-label">Weekly Summary</div>
-                      <div class="s-toggle-sub">Pichhle 7 din ka saar</div>
+                      <div class="s-toggle-sub">Summary of the last 7 days</div>
                     </div>
                     <label class="toggle-switch"
                       ><input type="checkbox" id="n_weekly" checked /><span
@@ -707,7 +709,7 @@
                   <div class="s-toggle-row">
                     <div>
                       <div class="s-toggle-label">New User Signup Alert</div>
-                      <div class="s-toggle-sub">Naya account banne par</div>
+                      <div class="s-toggle-sub">When a new account is created</div>
                     </div>
                     <label class="toggle-switch"
                       ><input type="checkbox" id="n_signup" /><span
@@ -737,9 +739,9 @@
                 </div>
                 <div class="settings-body">
                   <div class="s-field"><label>OTP Provider</label><select id="s_otpProvider"><option value="twilio">Twilio</option><option value="msg91">MSG91</option><option value="textlocal">Textlocal</option></select></div>
-                  <div class="s-field"><label>API Key / SID</label><input type="text" id="s_otpKey" placeholder="Service chalu karte waqt Render par daalein" disabled /></div>
+                  <div class="s-field"><label>API Key / SID</label><input type="text" id="s_otpKey" placeholder="Add it on Render when you start the service" disabled /></div>
                   <p id="s_system" style="font-size:13px;color:var(--text-muted);line-height:1.8"></p>
-                  <p style="font-size:12px;color:var(--text-muted)">API keys sirf Render par rakhi jaati hain.</p>
+                  <p style="font-size:12px;color:var(--text-muted)">API keys are kept only on Render.</p>
                   <div class="s-field"><label>Instagram page link (footer)</label><input type="url" id="s_instagramUrl" placeholder="https://instagram.com/..." /></div>
                   <div class="s-toggle-row">
                     <div>
@@ -770,7 +772,7 @@
                   <div class="s-toggle-row">
                     <div>
                       <div class="s-toggle-label">Instagram Login</div>
-                      <div class="s-toggle-sub">Footer mein Instagram link dikhayein</div>
+                      <div class="s-toggle-sub">Show the Instagram link in the footer</div>
                     </div>
                     <label class="toggle-switch"
                       ><input type="checkbox" id="auth_insta" /><span
@@ -833,7 +835,7 @@
                       
                     </div>
                   </div>
-                  <div class="s-field"><label>Website banner text (upload strip hata di gayi hai, abhi use nahi hota)</label><input type="text" id="s_bannerText" maxlength="200" /></div>
+                  <div class="s-field"><label>Website banner text (the upload strip was removed, so this is not used now)</label><input type="text" id="s_bannerText" maxlength="200" /></div>
                   <div class="s-field"><label>Admin theme</label><select id="s_adminTheme"><option value="dark">Dark</option><option value="light">Light</option></select></div>
                   <div class="s-field">
                     <label>Items Per Page</label>
@@ -952,7 +954,8 @@
       "
     ></div>
 
-    <script src="../Js/admin.js?v=12"></script>
-    <script src="../Js/common.js?v=12"></script>
+    <script src="../Js/admin.js?v=14"></script>
+    <script src="../Js/common.js?v=14"></script>
+  <script src="../Js/mobile.js?v=14"></script> <!-- CHANGE -->
 </body>
 </html>

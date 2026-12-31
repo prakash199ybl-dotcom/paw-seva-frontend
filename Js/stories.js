@@ -45,7 +45,7 @@
     const res  = await fetch(API + path, { method: 'POST', headers: authHeaders(true), body: JSON.stringify(body) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || data.success === false) {
-      throw new Error(res.status === 401 ? 'Session expire ho gaya. Logout karke dubara login karein.' : (data.message || 'Request fail ho gayi (' + res.status + ')'));
+      throw new Error(res.status === 401 ? 'Your session has expired. Log out and log in again.' : (data.message || 'Request failed (' + res.status + ')'));
     }
     return data;
   }
@@ -78,7 +78,7 @@
       const url = URL.createObjectURL(file);
       v.preload = 'metadata';
       v.onloadedmetadata = () => { URL.revokeObjectURL(url); resolve(v.duration || 0); };
-      v.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Video padhi nahi ja saki.')); };
+      v.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read the video.')); };
       v.src = url;
     });
   }
@@ -109,14 +109,14 @@
     clearErrors();
     const isImg = file.type.indexOf('image/') === 0;
     const isVid = file.type.indexOf('video/') === 0;
-    if (!isImg && !isVid) return showError('upload_error', 'Sirf photo ya video chunein.');
-    if (isImg && file.size > MAX_IMG_MB * 1048576) return showError('upload_error', 'Photo ' + MAX_IMG_MB + 'MB se chhoti honi chahiye.');
-    if (isVid && file.size > MAX_VID_MB * 1048576) return showError('upload_error', 'Video ' + MAX_VID_MB + 'MB se chhota hona chahiye.');
+    if (!isImg && !isVid) return showError('upload_error', 'Choose a photo or a video only.');
+    if (isImg && file.size > MAX_IMG_MB * 1048576) return showError('upload_error', 'Photo ' + MAX_IMG_MB + 'MB or smaller.');
+    if (isVid && file.size > MAX_VID_MB * 1048576) return showError('upload_error', 'Video ' + MAX_VID_MB + 'MB or smaller.');
     let dur = 0;
     if (isVid) {
       try { dur = await getVideoDuration(file); } catch (e) { return showError('upload_error', e.message); }
       if (dur > MAX_VID_SEC + 0.5) {
-        return showError('upload_error', 'Video ' + MAX_VID_SEC + ' second se chhota hona chahiye (aapki: ' + Math.round(dur) + 's).');
+        return showError('upload_error', 'Video ' + MAX_VID_SEC + ' seconds or shorter (yours: ' + Math.round(dur) + 's).');
       }
     }
     selectedFile = file; selectedDuration = dur;
@@ -173,7 +173,7 @@
     const sigRes = await fetch(API + '/stories/upload-signature', { headers: authHeaders(false) });
     const sig = await sigRes.json().catch(() => ({}));
     if (!sigRes.ok || !sig.success) {
-      throw new Error(sigRes.status === 401 ? 'Session expire ho gaya. Dubara login karein.' : (sig.message || 'Upload service available nahi hai.'));
+      throw new Error(sigRes.status === 401 ? 'Your session has expired. Please log in again.' : (sig.message || 'The upload service is not available.'));
     }
     const fd = new FormData();
     fd.append('file', file);
@@ -192,9 +192,9 @@
         let r = {};
         try { r = JSON.parse(xhr.responseText); } catch (e) { /* ignore */ }
         if (xhr.status >= 200 && xhr.status < 300 && r.secure_url) resolve(r);
-        else reject(new Error((r.error && r.error.message) || 'Upload fail ho gaya.'));
+        else reject(new Error((r.error && r.error.message) || 'Upload failed.'));
       };
-      xhr.onerror = () => reject(new Error('Network error. Internet check karein.'));
+      xhr.onerror = () => reject(new Error('Network error. Check your internet.'));
       xhr.send(fd);
     });
   }
@@ -212,8 +212,8 @@
     if (!caption)  return showError('upload_error', 'Please add a caption.');
     if (!location) return showError('upload_error', 'Please add your location.');
     if (!name)     return showError('upload_error', 'Please add your name.');
-    if (wantStory && !selectedFile) return showError('upload_error', 'Story ke liye photo ya video chunna zaroori hai.');
-    if (!hasRealSession()) return showError('upload_error', 'Aapka login session purana hai. Logout karke dubara login karein.');
+    if (wantStory && !selectedFile) return showError('upload_error', 'A story needs a photo or a video.');
+    if (!hasRealSession()) return showError('upload_error', 'Your login session is old. Log out and log in again.');
 
     setBusy(true, '⏳ Uploading...');
     try {
@@ -230,8 +230,8 @@
           caption, location, userName: name,
         });
         msg = r.story.status === 'approved'
-          ? 'Story live ho gayi! 🎉'
-          : 'Story submit ho gayi — admin approval ke baad banner mein dikhegi ✅';
+          ? 'Your story is live! 🎉'
+          : 'Story submitted. It will show after admin approval ✅';
       }
       if (wantWall) {
         const w = await postJson('/activities', {
@@ -239,18 +239,18 @@
           image: media ? media.secure_url : null, mediaType,
         });
         // CHANGE: approval pending ho to saaf batao
-        if (w.activity && w.activity.isApproved === false) msg = 'Submit ho gayi — admin approval ke baad dikhegi ✅';
+        if (w.activity && w.activity.isApproved === false) msg = 'Submitted. It will show after admin approval ✅';
       }
 
       closeUploadModal();
-      showToast(msg || 'Community wall par share ho gayi! 🐾');
+      showToast(msg || 'Shared on the community wall! 🐾');
       wallPage = 1; // CHANGE: nayi post page 1 par
       await renderActivityWall();
       if (wantStory && window.PawStories) window.PawStories.reload();
       const target = $(wantWall ? 'community' : 'home');
       if (target) target.scrollIntoView({ behavior: 'smooth' });
     } catch (e) {
-      showError('upload_error', e.message || 'Upload fail ho gaya.');
+      showError('upload_error', e.message || 'Upload failed.');
     } finally {
       setBusy(false);
     }
@@ -360,10 +360,10 @@
       if (!data.success) throw new Error('Server error');
       wallPage = data.page || 1;
       renderPager(wallPage, data.totalPages || 1);
-      wall.innerHTML = wallMessage('Abhi koi post nahi hai. Pehli post aap daalein!');
+      wall.innerHTML = wallMessage('No posts yet. Be the first to post!');
     } catch (e) {
       renderPager(1, 1);
-      wall.innerHTML = wallMessage('Posts load nahi ho payi. Thodi der baad page refresh karein.');
+      wall.innerHTML = wallMessage('Could not load posts. Please refresh the page later.');
     }
   }
 
@@ -373,18 +373,18 @@
   }
 
   async function deleteActivity(id, btn) {
-    if (!confirm('Is story ko delete karein? Ye wapas nahi aayegi.')) return;
+    if (!confirm('Delete this story? This cannot be undone.')) return;
     const old = btn.textContent;
     btn.disabled = true; btn.textContent = '⏳';
     try {
       const res  = await fetch(API + '/activities/' + id, { method: 'DELETE', headers: authHeaders(false) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data.success === false) {
-        throw new Error(res.status === 401 ? 'Session expire ho gaya. Dubara login karein.' : (data.message || 'Delete fail ho gaya.'));
+        throw new Error(res.status === 401 ? 'Your session has expired. Please log in again.' : (data.message || 'Delete failed.'));
       }
       const card = $('card-' + id);
       if (card) { card.style.transition = 'all .3s'; card.style.opacity = '0'; card.style.transform = 'scale(.9)'; setTimeout(() => card.remove(), 300); }
-      showToast('Story delete ho gayi 🗑️');
+      showToast('Story deleted 🗑️');
       setTimeout(renderActivityWall, 350); // CHANGE: page dobara bharo
     } catch (e) {
       btn.disabled = false; btn.textContent = old;
@@ -511,7 +511,7 @@
   // ── CHANGE: like aur share (sirf login ke baad) ──
   function needLogin() {
     if (hasRealSession() && getCurrentUser()) return false;
-    showToast('Like aur share ke liye login karein 🐾');
+    showToast('Please log in to like and share 🐾');
     showLogin();
     return true;
   }
@@ -536,9 +536,9 @@
     const url = location.origin + '/?' + kind + '=' + id;
     try {
       if (navigator.share) await navigator.share({ title: 'Paw Seva', text: caption || '', url: url });
-      else if (navigator.clipboard) { await navigator.clipboard.writeText(url); showToast('Link copy ho gaya 🔗'); }
-      else window.prompt('Ye link copy karein:', url);
-    } catch (e) { if (e.name === 'AbortError') return; window.prompt('Ye link copy karein:', url); }
+      else if (navigator.clipboard) { await navigator.clipboard.writeText(url); showToast('Link copied 🔗'); }
+      else window.prompt('Copy this link:', url);
+    } catch (e) { if (e.name === 'AbortError') return; window.prompt('Copy this link:', url); }
     postJson('/' + (kind === 'post' ? 'activities' : 'stories') + '/' + id + '/share', {}).catch(function () {});
   }
 
@@ -597,13 +597,13 @@
 
   async function deleteCurrent() {
     const item = queue[idx];
-    if (!item || !confirm('Is story ko delete karein?')) return;
+    if (!item || !confirm('Delete this story?')) return;
     try {
       const res  = await fetch(API + '/stories/' + item._id, { method: 'DELETE', headers: authHeaders(false) });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.success === false) throw new Error(data.message || 'Delete fail ho gaya.');
+      if (!res.ok || data.success === false) throw new Error(data.message || 'Delete failed.');
       queue.splice(idx, 1);
-      showToast('Story delete ho gayi 🗑️');
+      showToast('Story deleted 🗑️');
       if (!queue.length) { el.banner.style.display = 'none'; el.wrap.innerHTML = ''; return; }
       show(idx % queue.length);
     } catch (e) { showToast(e.message); }

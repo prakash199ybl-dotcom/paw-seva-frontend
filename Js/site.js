@@ -55,7 +55,7 @@
     box.innerHTML = `<label style="display:flex;justify-content:space-between;cursor:pointer;font-weight:700">
         <span>🔔 Notifications</span><span><input type="checkbox" ${data.on ? 'checked' : ''}/> On</span></label>
       <div style="max-height:180px;overflow:auto;margin-top:8px;font-size:13px">${
-        data.on ? (data.items.map(n => `<div style="padding:5px 0">• ${esc(n.text)}</div>`).join('') || 'Abhi koi notification nahi.') : 'Notifications band hain.'}</div>`;
+        data.on ? (data.items.map(n => `<div style="padding:5px 0">• ${esc(n.text)}</div>`).join('') || 'No notifications yet.') : 'Notifications are off.'}</div>`;
     box.querySelector('input').onchange = async (e) => {
       await fetch(API + '/notifications/toggle', { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token() }, body: JSON.stringify({ on: e.target.checked }) });
       notifications().catch(() => {});
@@ -78,8 +78,8 @@
       const url = p.image || p.mediaUrl || '';
       html = (url ? (p.mediaType === 'video' ? `<video src="${esc(url)}" controls playsinline style="width:100%;max-height:65vh"></video>` : `<img src="${esc(url)}" style="width:100%;max-height:65vh;object-fit:contain"/>`) : '')
         + `<p style="margin:10px 0;font-weight:600">${esc(p.caption)}</p><p>👤 ${esc(p.name || p.userName)} · 📍 ${esc(p.location)}</p>`;
-    } catch { html = '<p>Ye post ab available nahi hai.</p>'; }
-    box.innerHTML = `<div style="background:#fff;color:#1a1a1a;border-radius:14px;padding:16px;max-width:520px;width:100%">${html}<button type="button" class="like-btn">Band karein</button></div>`;
+    } catch { html = '<p>This post is no longer available.</p>'; }
+    box.innerHTML = `<div style="background:#fff;color:#1a1a1a;border-radius:14px;padding:16px;max-width:520px;width:100%">${html}<button type="button" class="like-btn">Close</button></div>`;
     box.querySelector('button').onclick = () => box.remove();
     document.body.appendChild(box);
   }

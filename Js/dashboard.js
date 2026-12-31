@@ -171,7 +171,7 @@ async function fetchListItems(role) {
         }));
       }
       // CHANGE: nakli campaigns hata diye
-      if (ok) return [{ id: null, text: 'General Fund', sub: 'Abhi koi donation nahi. Online payment abhi juda nahi hai.', btn: 'Donate', type: 'campaign_general' }];
+      if (ok) return [{ id: null, text: 'General Fund', sub: 'No donations yet. Online payment is not available.', btn: 'Donate', type: 'campaign_general' }];
     }
     if (role === 'Volunteer' || role === 'NGO') {
       const { ok, data } = await apiFetch('/rescues?status=pending&limit=5');
@@ -315,9 +315,9 @@ async function renderRecent() {
           <div class="item-text">${escapeHtml(a.caption)}</div>
           <div class="item-sub">${escapeHtml(a.name)} · ${new Date(a.createdAt).toLocaleDateString('en-IN')}</div>
         </div></div>`).join('')
-      : note('Abhi koi post nahi hai.');
+      : note('No posts yet.');
   } catch {
-    box.innerHTML = note('Posts load nahi ho payi.');
+    box.innerHTML = note('Could not load posts.');
   }
 }
 

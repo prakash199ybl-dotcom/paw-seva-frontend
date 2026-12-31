@@ -17,7 +17,7 @@ async function api(path, method = 'GET', body) {
   return data;
 }
 const options = (list, chosen) => list.map(c => `<option ${c === chosen ? 'selected' : ''}>${esc(c)}</option>`).join('');
-const loginBox = '<div class="card">Iske liye <a href="/">home page</a> par login karein.</div>';
+const loginBox = '<div class="card">Please log in on the <a href="/">home page</a> to use this.</div>';
 const canPost = () => info && info.me.status === 'approved';
 
 // ── Help room ──
@@ -31,11 +31,11 @@ function messageCard(m) {
   const b = (label, act) => `<button type="button" data-act="${act}" data-id="${esc(m._id)}" data-pws="${esc(m.pwsId)}">${label}</button>`;
   return `<div class="card ${help ? (m.status === 'solved' ? 'done' : 'help') : ''}">
     <b>${esc(m.pwsId)} · ${esc(m.role)}</b> <span class="muted">${when(m.createdAt)}</span>
-    ${help ? `<div class="muted">${m.status === 'solved' ? '✅ Solved' : m.status === 'taken' ? '🙋 ' + esc(m.helperPws) + ' aa raha hai' : '🚨 Help chahiye'}${d != null ? ` · aap se ${d.toFixed(1)} km door` : ''}</div>` : ''}
+    ${help ? `<div class="muted">${m.status === 'solved' ? '✅ Solved' : m.status === 'taken' ? '🙋 ' + esc(m.helperPws) + ' is coming' : '🚨 Help needed'}${d != null ? ` · ${d.toFixed(1)} km from you` : ''}</div>` : ''}
     <div>${esc(m.text)}</div>${m.image && safe(m.image) ? `<img src="${safe(m.image)}" alt="photo" />` : ''}
     ${m.landmark ? `<div>📍 ${esc(m.landmark)}</div>` : ''}
     <div class="row">${m.lat != null ? `<a href="https://www.google.com/maps/dir/?api=1&destination=${Number(m.lat)},${Number(m.lng)}" target="_blank" rel="noopener">🧭 Directions</a>` : ''}
-    ${help && m.status === 'open' && !mine ? b('🙋 Main aa raha hoon', 'claim') : ''}
+    ${help && m.status === 'open' && !mine ? b('🙋 I am coming', 'claim') : ''}
     ${help && m.status !== 'solved' && (mine || m.helperPws === info.me.pwsId) ? b('✅ Solved', 'solve') : ''}
     ${!mine && info.me.role !== 'admin' ? b('Report', 'report') + (m.pwsId !== 'ADMIN' ? b('Block', 'block') : '') : ''}
     ${info.me.role === 'admin' ? b('Delete', 'delete') : ''}</div></div>`;
@@ -47,7 +47,7 @@ function drawFeed(scroll) {
   // khuli help upar, paas wali pehle
   const open = list.filter(m => m.kind === 'help' && m.status !== 'solved').sort((a, b) => (km(a) ?? 1e9) - (km(b) ?? 1e9) || new Date(b.createdAt) - new Date(a.createdAt));
   const rest = list.filter(m => !open.includes(m));
-  box.innerHTML = [...open, ...rest.reverse()].map(messageCard).join('') || '<p class="muted">Abhi koi message nahi.</p>';
+  box.innerHTML = [...open, ...rest.reverse()].map(messageCard).join('') || '<p class="muted">No messages yet.</p>';
   if (scroll) box.scrollTop = 0;
 }
 async function loadMessages() {
@@ -73,25 +73,25 @@ async function help(view) {
   if (!token()) return (view.innerHTML = loginBox);
   info = await api('/community/me');
   const { me, cities } = info;
-  if (me.role === 'Donor') return (view.innerHTML = '<div class="card">Help Room sirf Volunteer, Feeder aur NGO ke liye hai.</div>');
+  if (me.role === 'Donor') return (view.innerHTML = '<div class="card">The Help Room is only for volunteers, feeders and NGOs.</div>');
   if (me.role !== 'admin' && me.status !== 'approved') {
-    const note = { pending: '⏳ Aapki request admin ke paas hai.', removed: 'Admin ne aapko help room se hataya hai.', rejected: 'Request manzoor nahi hui. Dobara bhej sakte hain.' }[me.status] || 'Judne ke liye apna shehar chunein. Admin verify karega.';
-    view.innerHTML = `<div class="card"><p>${note}</p>${['none', 'rejected'].includes(me.status) ? `<div class="row"><select id="city">${options(cities, me.cityRoom)}</select><button type="button" class="main" id="join">Request bhejein</button></div>` : ''}</div>`;
+    const note = { pending: '⏳ Your request is waiting for the admin.', removed: 'The admin has removed you from the help room.', rejected: 'Your request was not approved. You can send it again.' }[me.status] || 'Choose your city to join. The admin will verify you.';
+    view.innerHTML = `<div class="card"><p>${note}</p>${['none', 'rejected'].includes(me.status) ? `<div class="row"><select id="city">${options(cities, me.cityRoom)}</select><button type="button" class="main" id="join">Send request</button></div>` : ''}</div>`;
     if ($('join')) $('join').onclick = () => run(async () => { await api('/community/join', 'POST', { city: $('city').value }); await show('help'); });
     return;
   }
   me.cityRoom = me.cityRoom || cities[0];
-  view.innerHTML = `<div class="row"><b>Aap: ${esc(me.pwsId || 'ADMIN')}</b><select id="room">${options(cities, me.cityRoom)}</select>
-    <button type="button" id="near">📏 Doori dikhayein</button><button type="button" id="notify">🔔 Alert chalu karein</button>
-    ${me.blocked.length ? '<button type="button" id="unblock">Block hatayein</button>' : ''}</div>
-    <form class="card stack" id="send"><textarea name="text" rows="2" maxlength="500" placeholder="Message ya dikkat likhein"></textarea>
-    <label class="row"><input type="checkbox" name="help" /> 🚨 Ye help request hai</label>
-    <input name="landmark" maxlength="120" placeholder="Landmark (help ke liye)" />
-    <div class="row"><button type="button" id="gps">📍 Meri location bhejein</button><input type="file" name="photo" accept="image/*" /></div>
-    <span class="muted">Photo mein kisi ka chehra ya ghar ka number na ho. Ye emergency service nahi hai.</span>
-    <button class="main">Bhejein</button></form><div id="feed"></div>`;
+  view.innerHTML = `<div class="row"><b>You: ${esc(me.pwsId || 'ADMIN')}</b><select id="room">${options(cities, me.cityRoom)}</select>
+    <button type="button" id="near">📏 Show distance</button><button type="button" id="notify">🔔 Turn on alerts</button>
+    ${me.blocked.length ? '<button type="button" id="unblock">Unblock all</button>' : ''}</div>
+    <form class="card stack" id="send"><textarea name="text" rows="2" maxlength="500" placeholder="Write a message or describe the problem"></textarea>
+    <label class="row"><input type="checkbox" name="help" /> 🚨 This is a help request</label>
+    <input name="landmark" maxlength="120" placeholder="Landmark (for help requests)" />
+    <div class="row"><button type="button" id="gps">📍 Share my location</button><input type="file" name="photo" accept="image/*" /></div>
+    <span class="muted">Do not show faces or house numbers in photos. This is not an emergency service.</span>
+    <button class="main">Send</button></form><div id="feed"></div>`;
   let pos = {};
-  $('gps').onclick = () => run(async () => { pos = await PawExtras.locate(); $('gps').textContent = '📍 Location jud gayi ✓'; });
+  $('gps').onclick = () => run(async () => { pos = await PawExtras.locate(); $('gps').textContent = '📍 Location added ✓'; });
   $('near').onclick = () => run(async () => { myPos = await PawExtras.locate(); drawFeed(true); });
   $('notify').onclick = () => run(subscribe);
   if ($('unblock')) $('unblock').onclick = () => run(async () => { for (const p of me.blocked) await api('/community/block', 'POST', { pwsId: p, unblock: true }); await show('help'); });
@@ -110,7 +110,7 @@ async function help(view) {
       const body = { room: me.cityRoom, text: f.elements.text.value, kind: isHelp ? 'help' : 'chat', ...(isHelp ? { landmark: f.elements.landmark.value, ...pos } : {}) };
       if (file) body.image = await PawExtras.upload(file);
       const data = await api('/community/messages', 'POST', body);
-      upsert(data.message); f.reset(); pos = {}; $('gps').textContent = '📍 Meri location bhejein';
+      upsert(data.message); f.reset(); pos = {}; $('gps').textContent = '📍 Share my location';
     }).finally(() => { button.disabled = false; });
   };
   if (me.role !== 'admin' && !info.me.pwsId) return;
@@ -119,15 +119,15 @@ async function help(view) {
 }
 
 async function subscribe() {
-  if (!info.vapid) throw new Error('Push abhi set nahi hai.');
-  if (!('serviceWorker' in navigator) || !window.PushManager) throw new Error('Is browser mein push nahi chalta. iPhone par pehle app install karein.');
-  if (await Notification.requestPermission() !== 'granted') throw new Error('Permission nahi mili.');
+  if (!info.vapid) throw new Error('Push alerts are not set up yet.');
+  if (!('serviceWorker' in navigator) || !window.PushManager) throw new Error('This browser does not support push alerts. On iPhone, install the app first.');
+  if (await Notification.requestPermission() !== 'granted') throw new Error('Permission was not given.');
   await navigator.serviceWorker.register('/sw.js');
   const reg = await navigator.serviceWorker.ready;
   const raw = atob((info.vapid + '='.repeat((4 - info.vapid.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
   const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, c => c.charCodeAt(0)) });
   await api('/community/push', 'POST', sub.toJSON());
-  showToast('Alert chalu ho gaye ✓');
+  showToast('Alerts are on ✓');
 }
 
 // ── Profile, leaderboard, animals, map ──
@@ -137,38 +137,38 @@ async function profile(view) {
   view.innerHTML = `<div class="card">${p.photo && safe(p.photo) ? `<img src="${safe(p.photo)}" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:50%" />` : ''}
     <h2>${esc(p.name)}</h2><div class="muted">${esc(p.role)} · ${esc(p.city)} ${p.pwsId ? '· ' + esc(p.pwsId) : ''}</div>
     <h3>⭐ ${p.points} Seva points</h3><p>Animals fed: ${p.animalsFed} · Feeding logs: ${p.feedings} · Rescue reports: ${p.rescues} · Help solved: ${p.helps}</p>
-    <p>${p.badges.map(b => `<span class="card" style="display:inline-block;padding:6px 10px;margin:4px">🏅 ${esc(b)}</span>`).join('') || 'Abhi koi badge nahi.'}</p>
-    <label class="muted">Photo badlein <input type="file" id="pic" accept="image/*" /></label>
-    <p class="muted">Points: approved post 10, feeding log 5 (din mein 2), solved help 20.</p></div>
-    <h3>Meri posts</h3>${p.posts.map(x => `<div class="card">${esc(x.caption)} <span class="muted">· ${x.approved ? 'Live' : 'Approval pending'} · ${when(x.createdAt)}</span></div>`).join('') || '<p class="muted">Abhi koi post nahi.</p>'}`;
+    <p>${p.badges.map(b => `<span class="card" style="display:inline-block;padding:6px 10px;margin:4px">🏅 ${esc(b)}</span>`).join('') || 'No badges yet.'}</p>
+    <label class="muted">Change photo <input type="file" id="pic" accept="image/*" /></label>
+    <p class="muted">Points: approved post 10, feeding log 5 (up to 2 a day), solved help 20.</p></div>
+    <h3>My posts</h3>${p.posts.map(x => `<div class="card">${esc(x.caption)} <span class="muted">· ${x.approved ? 'Live' : 'Approval pending'} · ${when(x.createdAt)}</span></div>`).join('') || '<p class="muted">No posts yet.</p>'}`;
   $('pic').onchange = () => run(async () => { await api('/me/photo', 'PUT', { photo: await PawExtras.upload($('pic').files[0]) }); await show('profile'); });
 }
 
 async function leaders(view, city = '') {
   if (!token()) return (view.innerHTML = loginBox);
   const data = await api('/me/leaderboard?city=' + encodeURIComponent(city));
-  view.innerHTML = `<div class="row"><select id="lcity"><option value="">Sab shehar</option>${options(data.cities, city)}</select><span class="muted">Is mahine ke top helpers</span></div>` +
-    (data.top.map((t, i) => `<div class="card">${i + 1}. <b>${esc(t.name)}</b> <span class="muted">${esc(t.role)}</span> — ⭐ ${t.points}</div>`).join('') || '<p class="muted">Is mahine abhi koi points nahi.</p>');
+  view.innerHTML = `<div class="row"><select id="lcity"><option value="">All cities</option>${options(data.cities, city)}</select><span class="muted">Top helpers this month</span></div>` +
+    (data.top.map((t, i) => `<div class="card">${i + 1}. <b>${esc(t.name)}</b> <span class="muted">${esc(t.role)}</span> — ⭐ ${t.points}</div>`).join('') || '<p class="muted">No points yet this month.</p>');
   $('lcity').onchange = () => run(() => leaders(view, $('lcity').value));
 }
 
 async function animals(view, adoption) {
   const { animals: list } = await api('/animals' + (adoption ? '?adoption=1' : ''));
   info = token() ? await api('/community/me') : null;
-  const form = canPost() ? `<form class="card stack" id="add"><b>Naya animal profile</b>
-    <input name="name" required maxlength="40" placeholder="Naam" />
+  const form = canPost() ? `<form class="card stack" id="add"><b>New animal profile</b>
+    <input name="name" required maxlength="40" placeholder="Name" />
     <select name="species"><option>Dog</option><option>Cat</option><option>Cow</option><option>Bird</option><option>Other</option></select>
     <select name="city">${options(info.cities, info.me.cityRoom)}</select>
-    <input name="area" maxlength="80" placeholder="Ilaka (exact address nahi)" />
-    <textarea name="description" maxlength="400" placeholder="Iske baare mein"></textarea>
+    <input name="area" maxlength="80" placeholder="Area (not the exact address)" />
+    <textarea name="description" maxlength="400" placeholder="About this animal"></textarea>
     <label class="row"><input type="checkbox" name="vaccinated" /> Vaccinated</label>
-    <label class="row"><input type="checkbox" name="adoption" ${adoption ? 'checked' : ''} /> Adoption ke liye</label>
-    <input type="file" name="photo" accept="image/*" /><button class="main">Bhejein (admin approve karega)</button></form>` : '';
+    <label class="row"><input type="checkbox" name="adoption" ${adoption ? 'checked' : ''} /> Up for adoption</label>
+    <input type="file" name="photo" accept="image/*" /><button class="main">Send (admin will approve)</button></form>` : '';
   view.innerHTML = form + (list.map(a => `<div class="card">${a.photo && safe(a.photo) ? `<img src="${safe(a.photo)}" alt="" />` : ''}<h3>${esc(a.name)}</h3>
-    <div class="muted">${esc(a.species)} · ${esc(a.area)} ${esc(a.city)} · ${a.vaccinated ? '💉 Vaccinated' : 'Vaccine pata nahi'}</div><p>${esc(a.description)}</p>
-    <div class="muted">🍲 Aakhri khana: ${a.lastFed ? when(a.lastFed) : '—'}</div><div class="row">
-    ${canPost() ? `<button type="button" data-act="fed" data-id="${esc(a._id)}">Aaj khana diya</button>` : ''}
-    ${a.adoption ? `<button type="button" class="main" data-act="interested" data-id="${esc(a._id)}">🏠 Interested</button>` : ''}</div></div>`).join('') || '<p class="muted">Abhi koi profile nahi.</p>');
+    <div class="muted">${esc(a.species)} · ${esc(a.area)} ${esc(a.city)} · ${a.vaccinated ? '💉 Vaccinated' : 'Vaccination unknown'}</div><p>${esc(a.description)}</p>
+    <div class="muted">🍲 Last fed: ${a.lastFed ? when(a.lastFed) : '—'}</div><div class="row">
+    ${canPost() ? `<button type="button" data-act="fed" data-id="${esc(a._id)}">Fed today</button>` : ''}
+    ${a.adoption ? `<button type="button" class="main" data-act="interested" data-id="${esc(a._id)}">🏠 Interested</button>` : ''}</div></div>`).join('') || '<p class="muted">No profiles yet.</p>');
   if ($('add')) $('add').onsubmit = (e) => {
     e.preventDefault();
     const f = e.target;
@@ -178,7 +178,7 @@ async function animals(view, adoption) {
       const file = f.elements.photo.files?.[0];
       if (file) body.photo = await PawExtras.upload(file);
       await api('/animals', 'POST', body);
-      showToast('Bhej diya ✓'); await show(tab);
+      showToast('Sent ✓'); await show(tab);
     });
   };
 }
@@ -186,10 +186,10 @@ async function animals(view, adoption) {
 async function feedingMap(view) {
   if (!token()) return (view.innerHTML = loginBox);
   info = await api('/community/me');
-  if (!canPost()) return (view.innerHTML = '<div class="card">Map sirf verified members ke liye hai.</div>');
+  if (!canPost()) return (view.innerHTML = '<div class="card">The map is only for verified members.</div>');
   const { points } = await api('/community/map?room=' + encodeURIComponent(info.me.cityRoom || ''));
-  view.innerHTML = '<p class="muted">🟢 pichhle 7 din ki feeding · 🔴 khuli help</p><div id="map"></div>';
-  if (!window.L) return ($('map').textContent = 'Map load nahi hua.');
+  view.innerHTML = '<p class="muted">🟢 Feeding in the last 7 days · 🔴 Open help requests</p><div id="map"></div>';
+  if (!window.L) return ($('map').textContent = 'The map did not load.');
   if (map) map.remove();
   map = L.map('map').setView(points.length ? [points[0].lat, points[0].lng] : [22.72, 75.86], 12);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap contributors' }).addTo(map);
@@ -218,11 +218,11 @@ document.addEventListener('click', (e) => {
   const { act, id, pws } = b.dataset;
   run(async () => {
     if (act === 'claim' || act === 'solve') upsert((await api(`/community/messages/${id}/${act}`, 'POST', {})).message);
-    else if (act === 'report') { await api(`/community/messages/${id}/report`, 'POST', {}); showToast('Admin ko report bhej di ✓'); }
+    else if (act === 'report') { await api(`/community/messages/${id}/report`, 'POST', {}); showToast('Report sent to the admin ✓'); }
     else if (act === 'block') { await api('/community/block', 'POST', { pwsId: pws }); info.me.blocked.push(pws); drawFeed(); }
     else if (act === 'delete') { await api('/community/messages/' + id, 'DELETE'); messages = messages.filter(m => m._id !== id); drawFeed(); }
     else if (act === 'fed') { await api(`/animals/${id}/fed`, 'POST', {}); await show(tab); }
-    else if (act === 'interested') { await api(`/animals/${id}/interested`, 'POST', {}); showToast('Admin aapse sampark karega ✓'); }
+    else if (act === 'interested') { await api(`/animals/${id}/interested`, 'POST', {}); showToast('The admin will contact you ✓'); }
   });
 });
 document.addEventListener('DOMContentLoaded', () => {

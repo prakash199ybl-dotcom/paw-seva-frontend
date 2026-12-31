@@ -256,18 +256,23 @@
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#1e4d3f" />
+    <link rel="stylesheet" href="../CSS/mobile.css?v=14" /> <!-- CHANGE -->
+    <link rel="stylesheet" href="../CSS/theme.css?v=14" />
   </head>
   <body>
     <!-- ===== SIDEBAR ===== -->
     <aside class="sidebar">
       <div class="sidebar-logo">🐾 <span>Paw Seva</span></div>
       <nav class="sidebar-nav">
+        <!-- CHANGE: saare links kaam karte hain -->
+        <a href="/"><span class="icon">🏠</span> Home</a>
+        <a href="/HTML/community.html"><span class="icon">🤝</span> Paw Seva Hub</a>
         <a href="#" class="active"><span class="icon">📊</span> Dashboard</a>
-        <a href="#"><span class="icon">🚨</span> Rescue Requests</a>
-        <a href="#"><span class="icon">💰</span> Donations</a>
-        <a href="#"><span class="icon">🦸</span> Volunteers</a>
-        <a href="#"><span class="icon">📍</span> Feeding Spots</a>
-        <a href="#"><span class="icon">🏥</span> NGO Support</a>
+        <a href="/HTML/community.html#help"><span class="icon">🚨</span> Rescue Requests</a>
+        <a href="#roleList"><span class="icon">💰</span> Donations</a>
+        <a href="/HTML/community.html#leaders"><span class="icon">🦸</span> Volunteers</a>
+        <a href="/HTML/community.html#map"><span class="icon">📍</span> Feeding Spots</a>
+        <a href="/HTML/community.html#animals"><span class="icon">🏥</span> NGO Support</a>
         <a
           href="#"
           onclick="
@@ -627,9 +632,9 @@
     </div>
 
     <div id="toast"></div>
-    <script src="../Js/extras.js?v=12"></script>
-  <script src="../Js/dashboard.js?v=12"></script>
-  <script src="../Js/site.js?v=12"></script>
+    <script src="../Js/extras.js?v=14"></script>
+  <script src="../Js/dashboard.js?v=14"></script>
+  <script src="../Js/site.js?v=14"></script>
 
     <script>
       // User info load karo
@@ -862,6 +867,7 @@
         );
       }
     </script>
-    <script src="../Js/common.js?v=12"></script>
+    <script src="../Js/common.js?v=14"></script>
+  <script src="../Js/mobile.js?v=14"></script> <!-- CHANGE -->
 </body>
 </html>

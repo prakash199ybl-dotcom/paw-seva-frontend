@@ -12,7 +12,7 @@
   'use strict';
 
   const $ = (id) => document.getElementById(id);
-  const NET_MSG = 'Server se connect nahi ho pa raha. 1 minute ruk kar dubara try karein (server sleep se jag raha ho sakta hai).';
+  const NET_MSG = 'Cannot connect to the server. Please wait a minute and try again (the server may be waking up).';
   let nextChannel = 'sms';          // sirf agle OTP request ke liye
 
   // Testing mode mein OTP screen par dikhao (real SMS lagne par ye nahi aata)
@@ -42,13 +42,13 @@
       setBtnLoading('su_btn', true, 'Get OTP 📲');
       try {
         const { ok, data } = await apiFetch('/auth/signup-otp', { method: 'POST', body: JSON.stringify({ phone }) });
-        if (!ok) { showError('su_error', data.message || 'OTP nahi bheja ja saka.'); return setBtnLoading('su_btn', false, 'Get OTP 📲'); }
+        if (!ok) { showError('su_error', data.message || 'Could not send the OTP.'); return setBtnLoading('su_btn', false, 'Get OTP 📲'); }
         otpState.su = { sent: true, otp: '', phone };
         $('su_phone_display').textContent = phone;
         $('su_otp_group').style.display = 'block';
         setupOTPBoxes('su');
         setBtnLoading('su_btn', false, 'Verify OTP ✓');
-        showToast(data.dev_otp ? 'Demo OTP: ' + data.dev_otp : 'OTP aapke mobile par bheja gaya 📱');
+        showToast(data.dev_otp ? 'Demo OTP: ' + data.dev_otp : 'OTP sent to your mobile 📱');
         const hint = document.querySelector('#su_otp_group .otp-hint');
         if (hint && data.dev_otp) hint.textContent = 'Demo OTP: ' + data.dev_otp;
       } catch (e) {
@@ -97,7 +97,7 @@
           body: JSON.stringify({ phone, channel }),
         });
         if (!ok) {
-          showError('li_error', data.message || 'OTP nahi bheja ja saka.');
+          showError('li_error', data.message || 'Could not send the OTP.');
           setBtnLoading('li_btn', false, 'Get OTP 📲');
           return;
         }
@@ -109,7 +109,7 @@
         setBtnLoading('li_btn', false, 'Verify OTP ✓');
         showToast(data.dev_otp
           ? 'Demo OTP: ' + data.dev_otp
-          : (channel === 'whatsapp' ? 'OTP aapke WhatsApp par bheja gaya 💬' : 'OTP aapke mobile par bheja gaya 📱'));
+          : (channel === 'whatsapp' ? 'OTP sent to your WhatsApp 💬' : 'OTP sent to your mobile 📱'));
         const first = document.querySelector('#li_otp_group .otp-box');
         if (first) first.focus();
       } catch (e) {
@@ -133,7 +133,7 @@
         body: JSON.stringify({ phone: otpState.li.phone, otp: entered }),
       });
       if (!ok) {
-        showError('li_error', data.message || 'OTP galat hai.');
+        showError('li_error', data.message || 'The OTP is wrong.');
         setBtnLoading('li_btn', false, 'Verify OTP ✓');
         return;
       }

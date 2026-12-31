@@ -1,0 +1,20 @@
+/* CHANGE: nayi file — dark/light theme mein saara text saaf dikhe */
+body.dark { color: #d9ece2; color-scheme: dark; }
+body.dark .panel-title, body.dark .panel h3, body.dark .panel h4, body.dark .stat-info h3, body.dark .topbar-left h3,
+body.dark .settings-title, body.dark .s-section-title, body.dark [class*="settings"] h2, body.dark [class*="settings"] h3 { color: #b9e4cc !important; }
+body.dark .item-text { color: #e4f3ea; }
+body.dark .item-sub, body.dark .stat-info p, body.dark .topbar-left p { color: #9dbdae !important; }
+body.dark #notifBox { background: #192f25; color: #d9ece2; border-color: #2f5443 !important; }
+body.dark [class*="settings-modal"], body.dark .settings-box, body.dark .settings-panel, body.dark .modal-box { background: #14261d; color: #d9ece2; }
+body.dark input, body.dark select, body.dark textarea { background: #0f1f18; color: #e4f3ea; border-color: #2f5443; }
+body.dark label { color: #c4ddd0; }
+body.dark .ps-popup > div, body.dark .ps-popup > div * { color: #1a1a1a; }
+body.dark .ps-popup input, body.dark .ps-popup select { background: #fff; }
+body.light input, body.light select, body.light textarea { background: #fff; color: #1f2328; border-color: #c9d1d9; }
+body.light table, body.light td, body.light .admin-post-card, body.light .panel-title, body.light .stat-val, body.light .topbar-title { color: #1f2328 !important; }
+body.light .sidebar, body.light .topbar, body.light .panel, body.light .stat-card, body.light th { background: #fff !important; }
+body.light .sidebar-nav a, body.light .sidebar-logo, body.light .quick-action-btn, body.light [class*="q-action"] { color: #1f2328 !important; }
+body.light .q-action, body.light .admin-post-card { background: #f4f6f8 !important; }
+
+/* Bahut badi screen par content beech mein */
+@media (min-width: 1700px) { .content, .dashboard-content { max-width: 1600px; margin-left: auto !important; margin-right: auto !important; width: 100%; } }

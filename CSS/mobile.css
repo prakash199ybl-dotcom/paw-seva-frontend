@@ -1,0 +1,64 @@
+/* CHANGE: nayi file — sirf mobile ke rules (desktop jaisa tha waisa hi) */
+.ps-menu { display: none; }
+@media (max-width: 768px) {
+  html, body { max-width: 100%; overflow-x: hidden; }
+  img, video { max-width: 100%; }
+  #reportBtn { width: 52px; height: 52px; padding: 0 !important; border-radius: 50% !important; font-size: 0 !important; left: 12px !important; bottom: 12px !important; }
+  #reportBtn::before { content: "🚨"; font-size: 22px; }
+
+}
+
+/* Phone aur tablet: menu button */
+@media (max-width: 1180px) {
+  .ps-menu { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 42px; height: 42px;
+    border: 1px solid rgba(255,255,255,.35); border-radius: 10px; background: #1e4d3f; color: #fff; font-size: 22px; cursor: pointer; }
+
+  /* Home: menu dropdown */
+  .navbar { flex-wrap: nowrap; gap: 8px; padding-left: 12px !important; padding-right: 12px !important; }
+  .navbar .logo { font-size: 18px; white-space: nowrap; margin-right: auto; }
+  .nav-right { gap: 6px; min-width: 0; }
+  .nav-right button, .nav-right a { font-size: 13px; padding: 8px 12px; white-space: nowrap; }
+  .nav-right .user-name, .nav-right #navUserName { display: none; }
+  .navbar.ps-open .nav-links { display: flex; flex-direction: column; align-items: stretch; gap: 0; position: absolute;
+    top: 100%; left: 0; right: 0; background: #1e4d3f; padding: 8px 16px 14px; box-shadow: 0 10px 20px rgba(0,0,0,.25); max-height: 75vh; overflow: auto; }
+  .navbar.ps-open .nav-links a, .navbar.ps-open .nav-links span { display: block; padding: 12px 4px; color: #fff; }
+  .navbar .nav-links { display: none; }
+  .navbar.ps-open .nav-links { display: flex; }
+}
+
+@media (max-width: 900px) {
+  /* Dashboard aur admin: sidebar chhupa hua, ☰ se khulta hai */
+  .ps-drawer .sidebar { position: fixed !important; top: 0; bottom: 0; left: 0; width: 250px !important; height: 100% !important;
+    overflow-y: auto; transform: translateX(-105%); transition: transform .25s; z-index: 1200; }
+  .ps-drawer.ps-open .sidebar { transform: none; box-shadow: 0 0 0 100vmax rgba(0,0,0,.5); }
+  .ps-drawer .main { margin-left: 0 !important; width: 100% !important; min-width: 0; }
+  .ps-drawer .admin-layout { display: block; }
+  .ps-drawer .topbar { gap: 8px; padding: 10px 12px !important; }
+  .ps-drawer .topbar-sub { display: none; }
+  .ps-drawer .topbar-title { font-size: 16px; }
+  .ps-drawer .content { padding: 12px !important; }
+  .ps-drawer .stats-grid { grid-template-columns: 1fr 1fr !important; gap: 10px; }
+  .ps-drawer .stat-card { flex-direction: column; align-items: flex-start; padding: 12px; gap: 8px; min-width: 0; }
+  .ps-drawer .panels, .ps-drawer .settings-grid, .ps-drawer .panel-grid, .ps-drawer [class*="grid-2"], .ps-drawer .donations-summary { grid-template-columns: 1fr !important; }
+  .ps-drawer .panel { overflow-x: auto; max-width: 100%; }
+  .ps-drawer table { min-width: 520px; }
+  .ps-drawer input, .ps-drawer select, .ps-drawer textarea { max-width: 100%; font-size: 16px; }
+  .ps-drawer #notifPanel { left: 8px; right: 8px !important; width: auto !important; }
+  .ps-drawer .two-col, .ps-drawer .quick-actions { grid-template-columns: 1fr !important; }
+  .ps-drawer .topbar-left { min-width: 0; }
+  .ps-drawer .topbar-left p { display: none; }
+  .ps-drawer .share-activity-btn { font-size: 0; padding: 9px 11px; }
+  .ps-drawer .share-activity-btn::before { content: "📸"; font-size: 17px; }
+  .ps-drawer .topbar-right { gap: 8px; }
+  .ps-drawer .topbar-left h3, .ps-drawer .topbar-left h1, .ps-drawer .topbar-left h2, .ps-drawer .topbar-left > div > :first-child { font-size: 14px !important; line-height: 1.2; }
+  .ps-drawer .topbar-right { gap: 5px; flex-shrink: 0; }
+  .ps-drawer .topbar .icon-btn, .ps-drawer .topbar .avatar-top { width: 32px; height: 32px; }
+}
+
+/* Laptop: menu ek hi line mein */
+.nav-links a { white-space: nowrap; }
+@media (min-width: 1181px) and (max-width: 1600px) {
+  .navbar { padding-left: 2% !important; padding-right: 2% !important; }
+  .navbar .nav-links { gap: 14px !important; }
+  .navbar .nav-links a { font-size: 13px; }
+}

@@ -37,9 +37,67 @@
       s.async = true; s.defer = true;
       const t = setTimeout(() => reject(new Error('Google script timeout')), 8000);   // atak jaye to baaki page na ruke
       s.onload  = () => { clearTimeout(t); resolve(); };
-      s.onerror = () => { clearTimeout(t); reject(new Error('Google script load nahi hui')); };
+      s.onerror = () => { clearTimeout(t); reject(new Error('Google script did not load')); };
       document.head.appendChild(s);
     });
+  }
+
+  function finishLogin(data) {
+    setToken(data.token);                             // REAL token
+    setCurrentUser(data.user);
+    closeModal();
+    updateNavForUser(data.user);
+    showToast('Welcome, ' + String(data.user.name || '').split(' ')[0] + '! 🐾');
+  }
+
+  // CHANGE: Google user ka profile form (mobile + OTP, role, city)
+  function profileForm(credential, info, chosen) {
+    closeModal();
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const field = 'width:100%;box-sizing:border-box;padding:11px;margin:6px 0;border:1px solid #cbd5d1;border-radius:8px;font:inherit;background:#fff;color:#1a1a1a';
+    const p = info.profile, role = p.role && !info.canChooseRole ? p.role : chosen.role || '';
+    const options = (list, sel) => '<option value="">Select</option>' + list.map(x => `<option ${x === sel ? 'selected' : ''}>${esc(x)}</option>`).join('');
+    const box = document.createElement('div');
+    box.id = 'profileBox';
+    box.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:10002;display:flex;align-items:center;justify-content:center;padding:16px';
+    box.innerHTML = `<form style="background:#fff;color:#1a1a1a;border-radius:14px;padding:18px;width:100%;max-width:420px;max-height:92vh;overflow:auto">
+      <h3 style="margin:0 0 8px">Complete your profile</h3>
+      <label>Full name<input name="fullName" required maxlength="60" value="${esc(p.name)}" style="${field}"/></label>
+      <label>Mobile number<input name="phone" inputmode="numeric" maxlength="10" required value="${esc(p.phone)}" ${info.needPhone ? '' : 'readonly'} style="${field}"/></label>
+      ${info.canChooseRole ? `<label>I am a<select name="role" required style="${field}">${options(['Donor', 'Volunteer', 'Feeder', 'NGO'], role)}</select></label>
+      <label>City<select name="city" required style="${field}">${options(info.cities, p.city)}</select></label>` : ''}
+      <div data-otp style="display:none"><p data-hint style="font-weight:700;margin:6px 0"></p><label>OTP<input name="otp" inputmode="numeric" maxlength="6" style="${field}"/></label></div>
+      <p data-msg style="color:#b00020;font-size:13px;margin:6px 0"></p>
+      <button data-go style="${field};background:#1e4d3f;color:#fff;cursor:pointer">${info.needPhone ? 'Get OTP' : 'Save'}</button>
+      <button type="button" data-close style="${field};cursor:pointer">Cancel</button></form>`;
+    document.body.appendChild(box);
+    const form = box.querySelector('form'), msg = box.querySelector('[data-msg]'), go = box.querySelector('[data-go]');
+    const val = (n) => form.elements[n] ? form.elements[n].value.trim() : '';
+    let sentTo = '';
+    box.querySelector('[data-close]').onclick = () => box.remove();
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      msg.textContent = '';
+      go.disabled = true;
+      try {
+        const phone = val('phone');
+        if (info.needPhone && sentTo !== phone) {
+          const { ok, data } = await apiFetch('/auth/signup-otp', { method: 'POST', body: JSON.stringify({ phone }) });
+          if (!ok) throw new Error(data.message);
+          sentTo = phone;
+          box.querySelector('[data-otp]').style.display = 'block';
+          box.querySelector('[data-hint]').textContent = data.dev_otp ? 'Demo OTP: ' + data.dev_otp : 'OTP sent to your mobile.';
+          go.textContent = 'Verify and continue';
+          return;
+        }
+        const { data } = await apiFetch('/auth/google', { method: 'POST', body: JSON.stringify({
+          credential, complete: true, name: val('fullName'), phone, role: val('role'), city: val('city'), otp: val('otp') }) });
+        if (!data.success) throw new Error(data.message);
+        box.remove();
+        finishLogin(data);
+      } catch (err) { msg.textContent = err.message || 'Something went wrong. Try again.'; }
+      finally { go.disabled = false; }
+    };
   }
 
   async function onGoogleCredential(resp) {
@@ -55,14 +113,11 @@
     }
     try {
       const { ok, data } = await apiFetch('/auth/google', { method: 'POST', body: JSON.stringify(body) });
-      if (!ok) { showError(errId, data.message || 'Google login fail ho gaya.'); return; }
-      setToken(data.token);                           // REAL token
-      setCurrentUser(data.user);
-      closeModal();
-      updateNavForUser(data.user);
-      showToast('Welcome, ' + String(data.user.name || '').split(' ')[0] + '! 🐾');
+      if (data.needProfile) { profileForm(resp.credential, data, body); return; } // CHANGE
+      if (!ok) { showError(errId, data.message || 'Google login failed.'); return; }
+      finishLogin(data);
     } catch (e) {
-      showError(errId, 'Server se connect nahi ho pa raha. 1 minute ruk kar dubara try karein.');
+      showError(errId, 'Cannot connect to the server. Please try again in a minute.');
     }
   }
 
@@ -83,7 +138,7 @@
         window.google.accounts.id.renderButton(wrap, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', width: 300 });
       });
     } catch (e) {
-      window.loginWithGoogle = () => showToast('Google login abhi load nahi hua. Page refresh karke try karein.');
+      window.loginWithGoogle = () => showToast('Google login has not loaded. Refresh the page and try again.');
     }
   }
 
@@ -91,12 +146,12 @@
   function setupWhatsapp() {
     document.querySelectorAll('.wa-btn').forEach((b) => { b.style.display = cfg.whatsappOtp ? '' : 'none'; });
     window.loginWithWhatsApp = function () {
-      if (!cfg.whatsappOtp) { showToast('WhatsApp OTP abhi available nahi hai.'); return; }
+      if (!cfg.whatsappOtp) { showToast('WhatsApp OTP is not available right now.'); return; }
       const su = $('su_phone') ? $('su_phone').value.trim() : '';
       if ($('li_phone') && !$('li_phone').value.trim() && /^\d{10}$/.test(su)) $('li_phone').value = su;
       showLogin();                                    // WhatsApp OTP sirf registered number ke liye
       if (!/^\d{10}$/.test($('li_phone').value.trim())) {
-        showError('li_error', 'Pehle apna 10-digit mobile number daalein, phir WhatsApp dabayein.');
+        showError('li_error', 'Enter your 10-digit mobile number first, then tap WhatsApp.');
         $('li_phone').focus();
         return;
       }
@@ -109,7 +164,7 @@
     if (HIDE_INSTAGRAM_LOGIN) document.querySelectorAll('.insta-btn').forEach((b) => { b.style.display = 'none'; });
     window.loginWithInstagram = function () {
       if (cfg.instagramUrl) window.open(cfg.instagramUrl, '_blank', 'noopener');
-      else showToast('Instagram login available nahi hai.');
+      else showToast('Instagram login is not available.');
     };
     if (cfg.instagramUrl) {                           // footer ka Instagram icon apne page par le jaye
       document.querySelectorAll('.social-links a').forEach((a) => {
@@ -136,7 +191,7 @@
     tidyRows();
   }
 
-  window.loginWithGoogle = () => showToast('Google login abhi available nahi hai.');
+  window.loginWithGoogle = () => showToast('Google login is not available right now.');
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
